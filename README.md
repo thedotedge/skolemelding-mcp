@@ -130,9 +130,11 @@ The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%A
 
 ### Installation
 
+It's not on PyPI yet, so the commands below install the `v1.0.1` release straight from GitHub.
+
 1. Sign in once from a terminal:
    ```sh
-   uvx skolemelding-mcp login
+   uvx --from git+https://github.com/thedotedge/skolemelding-mcp@v1.0.1 skolemelding-mcp login
    ```
    Your browser opens ID-porten. After BankID or MinID, let the browser open "Skolemelding MCP login" and the terminal confirms you're signed in.
 
@@ -140,7 +142,7 @@ The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%A
 
    **Claude Code:**
    ```sh
-   claude mcp add skolemelding -- uvx skolemelding-mcp
+   claude mcp add skolemelding -- uvx --from git+https://github.com/thedotedge/skolemelding-mcp@v1.0.1 skolemelding-mcp
    ```
 
    **Claude Desktop** (`claude_desktop_config.json`):
@@ -149,7 +151,7 @@ The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%A
      "mcpServers": {
        "skolemelding": {
          "command": "uvx",
-         "args": ["skolemelding-mcp"]
+         "args": ["--from", "git+https://github.com/thedotedge/skolemelding-mcp@v1.0.1", "skolemelding-mcp"]
        }
      }
    }
@@ -157,7 +159,7 @@ The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%A
 
 3. Check that it works:
    ```sh
-   uvx skolemelding-mcp doctor
+   uvx --from git+https://github.com/thedotedge/skolemelding-mcp@v1.0.1 skolemelding-mcp doctor
    ```
 
 ## 💬 Usage
@@ -238,9 +240,9 @@ Precedence: `SKOLEMELDING_APP_VERSION`, then the discovered version, then the bu
 
 ## 🩺 Troubleshooting
 
-- **Something's off:** run `uvx skolemelding-mcp doctor`. If the portal says a newer app exists, you get a ⚠ warning rather than a failure, and it tries discovery and checks again.
+- **Something's off:** run `skolemelding-mcp doctor` (the command from step 3 of Installation). If the portal says a newer app exists, you get a ⚠ warning rather than a failure, and it tries discovery and checks again.
 - **App version rejected:** let discovery update it, or set `SKOLEMELDING_APP_VERSION` to the version shown on Google Play and restart.
-- **Session expired:** run `uvx skolemelding-mcp login` again.
+- **Session expired:** run the `login` command from Installation again.
 - **macOS, the browser doesn't hand the sign-in back:** the official Skolemelding app may have claimed the link. Use the paste fallback from [How sign-in works](#how-sign-in-works).
 - **Linux without a keychain** (headless, WSL, containers): set `SKOLEMELDING_TOKEN_STORE=file`.
 
