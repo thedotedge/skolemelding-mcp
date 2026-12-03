@@ -19,6 +19,11 @@
   <a href="#-troubleshooting">Troubleshooting</a>
 </p>
 
+<p>
+  <a href="https://claude.ai/new?q=Help%20me%20install%20Skolemelding%20MCP%2C%20an%20unofficial%20read-only%20MCP%20server%20for%20Oslo%27s%20Skolemelding%20parent%20app.%20Read%20https%3A%2F%2Fgithub.com%2Fthedotedge%2Fskolemelding-mcp%2C%20ask%20which%20MCP%20client%20I%20use%2C%20then%20walk%20me%20through%20installing%20it%20and%20signing%20in%2C%20step%20by%20step."><img src="https://img.shields.io/badge/Install_with-Claude-D97757?style=for-the-badge" alt="Install with Claude"></a>
+  <a href="https://chatgpt.com/?q=Help%20me%20install%20Skolemelding%20MCP%2C%20an%20unofficial%20read-only%20MCP%20server%20for%20Oslo%27s%20Skolemelding%20parent%20app.%20Read%20https%3A%2F%2Fgithub.com%2Fthedotedge%2Fskolemelding-mcp%2C%20ask%20which%20MCP%20client%20I%20use%2C%20then%20walk%20me%20through%20installing%20it%20and%20signing%20in%2C%20step%20by%20step."><img src="https://img.shields.io/badge/Install_with-ChatGPT-10A37F?style=for-the-badge" alt="Install with ChatGPT"></a>
+</p>
+
 <sub>Unofficial; not affiliated with Oslo kommune, Utdanningsetaten or CGI; may break at any time; you are responsible for your own account.</sub>
 
 </div>
