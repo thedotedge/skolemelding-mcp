@@ -107,7 +107,7 @@ def test_render_message() -> None:
     )
     out = render_message(CHILD, detail)
     assert out.startswith("_Opening this message marks it as read in the Skolemelding app._")
-    assert "Question: Kommer du?" in out and "Confirmed by: Mor" in out
+    assert "Question: Kommer du?" in out and "Confirmed by: 1 other" in out and "Mor" not in out
     assert "### Lærer — ons. 2. des. 2026 13:00" in out
     assert "> Hei\n> på deg" in out and "<" not in out
     assert "Attachments:" in out and "attachment_id: `a1`" in out and "plan.pdf" in out
@@ -276,3 +276,38 @@ def test_subject_and_preview_are_neutralised() -> None:
         ),
     )
     assert "![" not in out
+
+
+CLASS_LIST = (
+    "Ola Hansen (Per Hansen (F), Liv Hansen (F)), "
+    "Kari Nordmann (Mor Nordmann (F)), "
+    "Nils Berg (Eva Berg (F))"
+)
+OTHER_NAMES = ("Ola Hansen", "Per Hansen", "Liv Hansen", "Nils Berg", "Eva Berg")
+
+
+def test_class_wide_recipients_are_counted_not_named() -> None:
+    listed = render_message_list(
+        CHILD, Page(items=[summary(sender=f"Lærer, {CLASS_LIST}")], next_cursor=None)
+    )
+    assert "Lærer, Kari Nordmann (Mor Nordmann (F)) + 2 other families" in listed
+    detail = MessageDetail(
+        summary=summary(sender=f"Lærer, {CLASS_LIST}"),
+        entries=[
+            ThreadEntry(
+                author=f"Lærer, {CLASS_LIST}",
+                sent_at=datetime(2026, 12, 2, 12, 0, tzinfo=UTC),
+                body_html="<p>Hei</p>",
+                attachments=[],
+            )
+        ],
+        question="Kommer du?",
+        confirmed_by=["Per Hansen", "Eva Berg"],
+    )
+    shown = render_message(CHILD, detail)
+    assert "From: Lærer, Kari Nordmann (Mor Nordmann (F)) + 2 other families" in shown
+    assert "### Lærer, Kari Nordmann (Mor Nordmann (F)) + 2 other families" in shown
+    assert "Confirmed by: 2 others" in shown
+    for out in (listed, shown):
+        for name in OTHER_NAMES:
+            assert name not in out
