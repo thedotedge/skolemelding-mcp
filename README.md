@@ -40,8 +40,8 @@ It doesn't send anything: no replies, absence reports, confirmations or settings
 
 The privacy parts I cared about most:
 
-- Other families stay out of it. A message to the whole class names your child's family and counts the rest ("+ 16 other families"), so classmates' and parents' names never reach your AI provider.
-- Your national identity number never leaves the credential store. It's not shown, logged or passed to the model.
+- Recipient lists don't name other families. A message to the whole class shows your child's family and counts the rest ("+ 16 other families"), so browsing your inbox doesn't send the class list to your AI provider. Names inside message text and attachments still go through, see [Where your data goes](#where-your-data-goes).
+- Your national identity number stays in the credential store and goes only to the portal, when the session is refreshed. It's not shown, logged or passed to the model.
 - No server of mine, no telemetry. It talks to the Skolemelding portal, ID-porten and the app's Google Play page, nothing else.
 - Credentials live in your OS keychain, and the session token is only ever sent to the portal.
 
@@ -72,7 +72,14 @@ flowchart LR
   1. the Skolemelding portal
   2. ID-porten, to sign you in
   3. the public Google Play page of the app, only to look up the current app version (see [App version](#app-version)).
-- Other families' names are left out. The portal lists every participant of a message, so a class-wide message carries each child in the class with their guardians. Skolemelding MCP names staff, your own child's family and a single conversation partner, and replaces the rest with a count ("+ 16 other families"). The same goes for who confirmed a message. Message bodies and attachments are passed on as they are, since that's what you asked to read.
+- Other families' names are left out of recipient lists, with limits. The portal lists every participant of a message, so a class-wide message carries each child in the class with their guardians. In the sender, `From:` line and reply headings, Skolemelding MCP:
+  - names your own child's family
+  - names one other family when it's the only one, since that's a conversation, not a mailing list
+  - names up to three people listed without a family (usually staff), so a list of pupils alone can still show three names
+  - replaces the rest with a count ("+ 16 other families").
+
+  "Confirmed by" names only your own family and counts everyone else ("2 others").
+- Message text and attachments are passed on as they are, since that's what you asked to read. If a teacher writes names in a message or attaches a schedule for the whole class, those names reach your LLM provider when you open it.
 - Your LLM provider sees what you open. A message you ask about is sent to the model your MCP client uses, under that provider's terms, so pick your client and provider with that in mind.
 - The portal uses your national identity number (fødselsnummer) as your user name. Skolemelding MCP keeps it in the credential store, because refreshing the session needs it, and never displays it, logs it or returns it to the model.
 - Very little is kept, and only on your machine. The access token lives in memory only, results are cached in memory for 60 seconds, and nothing from your messages is written to disk unless you ask for an attachment too large to return inline.
