@@ -1,0 +1,18 @@
+[
+  {
+    "UserName": "kari0001",
+    "LstParentInfo": [
+      {
+        "Name": "Parent 1"
+      }
+    ]
+  },
+  {
+    "UserName": "ola00002",
+    "LstParentInfo": [
+      {
+        "Name": "Parent 2"
+      }
+    ]
+  }
+]

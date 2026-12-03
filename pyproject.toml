@@ -1,0 +1,46 @@
+[project]
+name = "skolemelding-mcp"
+version = "0.1.0"
+description = "Unofficial read-only MCP server and CLI for Oslo's Skolemelding foresatte app"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+    "mcp>=2.3,<3",
+    "httpx",
+    "pydantic>=2",
+    "keyring",
+    "filelock",
+    "pypdf",
+    "tzdata>=2026.6",
+]
+
+[project.scripts]
+skolemelding-mcp = "skolemelding_mcp.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "respx", "ruff", "pyright"]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/skolemelding_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+include = ["src", "tests"]

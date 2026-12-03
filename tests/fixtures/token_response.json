@@ -1,0 +1,9 @@
+{
+  "access_token": "<str:10>",
+  "token_type": "<redacted>",
+  "expires_in": 1800,
+  "refresh_token": "<str:10>",
+  "as:client_id": "<str:10>",
+  "userName": "<str:10>",
+  "device_id": "<str:10>"
+}

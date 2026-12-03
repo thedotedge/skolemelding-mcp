@@ -1,0 +1,183 @@
+{
+  "TotalMatching": 12,
+  "TotalUnread": 0,
+  "FeedBackMissing": 0,
+  "Result": [
+    {
+      "Id": 1000001,
+      "Header": "<str:28>",
+      "Body": "<str:512>",
+      "From": "Teacher 1",
+      "Timestamp": "2026-01-05T15:30:00+01:00",
+      "Attachments": [
+        "/globalassets/placeholder/attachment-1.pdf"
+      ],
+      "Threads": [],
+      "IsFeedBackReadConfirmation": false,
+      "IsFeedBackQuestion": false,
+      "QuestionText": "<str:0>",
+      "CanSeeFeedBackStatistics": false,
+      "TotalYes": 0,
+      "TotalNo": 0,
+      "TotalNotAnswered": 3,
+      "OnBehalfOf": "kari0001",
+      "OnBehalfOfList": [
+        "kari0001",
+        "ola00002"
+      ],
+      "IsMessageSeen": true,
+      "IsChat": false,
+      "IsReplyAllowed": false,
+      "AuthorUserCategroy": null,
+      "Receiver": null,
+      "IsFavourite": false,
+      "IsHidden": false,
+      "CanAddOtherParents": false,
+      "Images": null
+    },
+    {
+      "Id": 1000002,
+      "Header": "<str:13>",
+      "Body": "<str:68>",
+      "From": "Teacher 2",
+      "Timestamp": "2026-01-05T16:03:06.2437452+01:00",
+      "Attachments": [],
+      "Threads": [
+        {
+          "ThreadText": "<str:8>",
+          "TimeStamp": "2026-01-05T16:03:06.2437452+01:00",
+          "IsSeen": true,
+          "ReceiverId": null,
+          "ThreadId": "00000000-0000-0000-0000-000000000001",
+          "DisplayText": "<str:8>"
+        }
+      ],
+      "IsFeedBackReadConfirmation": false,
+      "IsFeedBackQuestion": false,
+      "QuestionText": null,
+      "CanSeeFeedBackStatistics": false,
+      "TotalYes": 0,
+      "TotalNo": 0,
+      "TotalNotAnswered": 3,
+      "OnBehalfOf": "ola00002",
+      "OnBehalfOfList": [
+        "ola00002"
+      ],
+      "IsMessageSeen": true,
+      "IsChat": true,
+      "IsReplyAllowed": true,
+      "AuthorUserCategroy": null,
+      "Receiver": null,
+      "IsFavourite": false,
+      "IsHidden": false,
+      "CanAddOtherParents": false,
+      "Images": null
+    },
+    {
+      "Id": 1000003,
+      "Header": "<str:25>",
+      "Body": "<str:174>",
+      "From": "Teacher 3",
+      "Timestamp": "2026-01-01T14:14:19.2697509+01:00",
+      "Attachments": [
+        "/globalassets/placeholder/attachment-1.pdf"
+      ],
+      "Threads": [],
+      "IsFeedBackReadConfirmation": false,
+      "IsFeedBackQuestion": false,
+      "QuestionText": "<str:0>",
+      "CanSeeFeedBackStatistics": false,
+      "TotalYes": 0,
+      "TotalNo": 0,
+      "TotalNotAnswered": 3,
+      "OnBehalfOf": "ola00002",
+      "OnBehalfOfList": [
+        "ola00002"
+      ],
+      "IsMessageSeen": true,
+      "IsChat": false,
+      "IsReplyAllowed": true,
+      "AuthorUserCategroy": null,
+      "Receiver": null,
+      "IsFavourite": false,
+      "IsHidden": false,
+      "CanAddOtherParents": false,
+      "Images": null
+    },
+    {
+      "Id": 1000004,
+      "Header": "<str:26>",
+      "Body": "<str:1025>",
+      "From": "Teacher 4",
+      "Timestamp": "2025-12-25T14:11:06.2166343+01:00",
+      "Attachments": [
+        "/globalassets/placeholder/attachment-1.pdf"
+      ],
+      "Threads": [],
+      "IsFeedBackReadConfirmation": false,
+      "IsFeedBackQuestion": false,
+      "QuestionText": "<str:0>",
+      "CanSeeFeedBackStatistics": false,
+      "TotalYes": 0,
+      "TotalNo": 0,
+      "TotalNotAnswered": 3,
+      "OnBehalfOf": "kari0001",
+      "OnBehalfOfList": [
+        "kari0001"
+      ],
+      "IsMessageSeen": true,
+      "IsChat": false,
+      "IsReplyAllowed": true,
+      "AuthorUserCategroy": null,
+      "Receiver": null,
+      "IsFavourite": false,
+      "IsHidden": false,
+      "CanAddOtherParents": false,
+      "Images": null
+    },
+    {
+      "Id": 1000005,
+      "Header": "<str:49>",
+      "Body": "<str:518>",
+      "From": "Teacher 5",
+      "Timestamp": "2025-12-21T15:33:21.2555053+01:00",
+      "Attachments": [],
+      "Threads": [],
+      "IsFeedBackReadConfirmation": false,
+      "IsFeedBackQuestion": false,
+      "QuestionText": "<str:0>",
+      "CanSeeFeedBackStatistics": false,
+      "TotalYes": 0,
+      "TotalNo": 0,
+      "TotalNotAnswered": 3,
+      "OnBehalfOf": "kari0001",
+      "OnBehalfOfList": [
+        "kari0001"
+      ],
+      "IsMessageSeen": true,
+      "IsChat": false,
+      "IsReplyAllowed": false,
+      "AuthorUserCategroy": null,
+      "Receiver": null,
+      "IsFavourite": false,
+      "IsHidden": false,
+      "CanAddOtherParents": false,
+      "Images": null
+    }
+  ],
+  "Senders": {
+    "sender01": "<str:15>",
+    "sender02": "<str:23>",
+    "sender03": "<str:24>",
+    "sender04": "<str:15>",
+    "sender05": "<str:16>",
+    "sender06": "<str:33>",
+    "sender07": "<str:24>",
+    "sender08": "<str:15>",
+    "sender09": "<str:22>",
+    "sender10": "<str:17>"
+  },
+  "TotalSenders": 10,
+  "GlobalAlert": null,
+  "UnreadMessageUserIds": []
+}

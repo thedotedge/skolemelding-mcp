@@ -1,0 +1,32 @@
+{
+  "FirstName": "Parent",
+  "Address": "<str:26>",
+  "MobileNumber": "<str:10>",
+  "LastName": "Nordmann",
+  "Email": "<str:20>",
+  "ParentChildOptions": [
+    {
+      "FirstName": "Kari",
+      "LastName": "Nordmann",
+      "SchoolName": "School 1",
+      "UserName": "kari0001",
+      "Show": true,
+      "ShowEmail": true,
+      "ShowMobile": true,
+      "ShowAddress": false,
+      "SchoolCode": "<str:3>"
+    },
+    {
+      "FirstName": "Ola",
+      "LastName": "Nordmann",
+      "SchoolName": "School 1",
+      "UserName": "ola00002",
+      "Show": false,
+      "ShowEmail": false,
+      "ShowMobile": false,
+      "ShowAddress": false,
+      "SchoolCode": "<str:3>"
+    }
+  ],
+  "ShowClassList": true
+}

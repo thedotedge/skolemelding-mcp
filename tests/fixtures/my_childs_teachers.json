@@ -1,0 +1,48 @@
+{
+  "Users": [
+    {
+      "IsMine": true,
+      "Username": "teacher001",
+      "Email": "<str:23>",
+      "FullName": "Teacher 1",
+      "Groups": [
+        {
+          "FullName": "Group 1",
+          "Description": "<str:20>"
+        },
+        {
+          "FullName": "Group 2",
+          "Description": "<str:43>"
+        }
+      ]
+    },
+    {
+      "IsMine": true,
+      "Username": "teacher002",
+      "Email": "<str:31>",
+      "FullName": "Teacher 2",
+      "Groups": [
+        {
+          "FullName": "Group 1",
+          "Description": "<str:20>"
+        },
+        {
+          "FullName": "Group 2",
+          "Description": "<str:43>"
+        }
+      ]
+    },
+    {
+      "IsMine": true,
+      "Username": "teacher003",
+      "Email": "<str:26>",
+      "FullName": "Teacher 3",
+      "Groups": [
+        {
+          "FullName": "Group 1",
+          "Description": "<str:40>"
+        }
+      ]
+    }
+  ]
+}

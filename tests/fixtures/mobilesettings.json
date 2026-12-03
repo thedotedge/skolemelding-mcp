@@ -1,0 +1,564 @@
+{
+  "DependantUsers": [
+    {
+      "DependentHasTeacherConnectedPerSchool": [
+        {
+          "SchoolCode": "<str:3>",
+          "HasTeacherConnected": true
+        }
+      ],
+      "DomainUser": {
+        "Name": "Kari",
+        "NotifyByEmail": true,
+        "IsBiometricEnabled": false,
+        "IsCopyToOthersEnabled": false,
+        "IsDefaultAllowRepliesDisabled": false,
+        "SchoolGrade": "<str:1>",
+        "AvailableGroups": [],
+        "Email": "<str:22>",
+        "MobilePhone": "<str:0>",
+        "Address": null,
+        "UserName": "kari0001",
+        "Category": "Student",
+        "AvailableSchools": [
+          {
+            "CanSendSmsMessage": true,
+            "IsElementarySchool": true,
+            "CanSendImageMessage": true,
+            "IsTeacherConnectedToSchool": false,
+            "IsCurrentlySelectedSchool": false,
+            "Name": "School 1",
+            "Code": "<str:3>"
+          }
+        ],
+        "PrimarySchoolCode": "<str:3>",
+        "PrimarySchoolName": "School 1"
+      }
+    },
+    {
+      "DependentHasTeacherConnectedPerSchool": [
+        {
+          "SchoolCode": "<str:3>",
+          "HasTeacherConnected": true
+        }
+      ],
+      "DomainUser": {
+        "Name": "Ola",
+        "NotifyByEmail": false,
+        "IsBiometricEnabled": false,
+        "IsCopyToOthersEnabled": false,
+        "IsDefaultAllowRepliesDisabled": false,
+        "SchoolGrade": "<str:1>",
+        "AvailableGroups": [],
+        "Email": "<str:22>",
+        "MobilePhone": "<str:0>",
+        "Address": null,
+        "UserName": "ola00002",
+        "Category": "Student",
+        "AvailableSchools": [
+          {
+            "CanSendSmsMessage": true,
+            "IsElementarySchool": true,
+            "CanSendImageMessage": true,
+            "IsTeacherConnectedToSchool": false,
+            "IsCurrentlySelectedSchool": false,
+            "Name": "School 1",
+            "Code": "<str:3>"
+          }
+        ],
+        "PrimarySchoolCode": "<str:3>",
+        "PrimarySchoolName": "School 1"
+      }
+    }
+  ],
+  "ShowClassList": true,
+  "ShowCopyToOthers": true,
+  "DomainUser": {
+    "Name": "Parent 1",
+    "NotifyByEmail": true,
+    "IsBiometricEnabled": false,
+    "IsCopyToOthersEnabled": false,
+    "IsDefaultAllowRepliesDisabled": false,
+    "SchoolGrade": null,
+    "AvailableGroups": [
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:2>",
+        "Name": null,
+        "FullName": "Group 1",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 1",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 2",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 3",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:22>",
+        "Name": null,
+        "FullName": "Group 2",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 4",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 5",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 6",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:25>",
+        "Name": null,
+        "FullName": "Group 3",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 7",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 8",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 9",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:60>",
+        "Name": null,
+        "FullName": "Group 4",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 10",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 11",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 12",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:26>",
+        "Name": null,
+        "FullName": "Group 5",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 13",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 14",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 15",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:32>",
+        "Name": null,
+        "FullName": "Group 6",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 16",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 17",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 18",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:25>",
+        "Name": null,
+        "FullName": "Group 7",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 19",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 20",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 21",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:21>",
+        "Name": null,
+        "FullName": "Group 8",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 22",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 23",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 24",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:23>",
+        "Name": null,
+        "FullName": "Group 9",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 25",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 26",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 27",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:29>",
+        "Name": null,
+        "FullName": "Group 10",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 28",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 29",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 30",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:26>",
+        "Name": null,
+        "FullName": "Group 11",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 31",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 32",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 33",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:31>",
+        "Name": null,
+        "FullName": "Group 12",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 34",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 35",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 36",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:65>",
+        "Name": null,
+        "FullName": "Group 13",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 37",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 38",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 39",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:30>",
+        "Name": null,
+        "FullName": "Group 14",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": false,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 40",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 41",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 42",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      },
+      {
+        "SchoolName": "School 1",
+        "Category": "Student",
+        "Description": "<str:29>",
+        "Name": null,
+        "FullName": "Group 15",
+        "SchoolCode": "<str:3>",
+        "CanExpanded": true,
+        "HasMembers": true,
+        "GroupDropdownMenuChoices": [
+          {
+            "DisplayText": "<str:7>",
+            "GroupRecipientToInclude": "Recipient 43",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:6>",
+            "GroupRecipientToInclude": "Recipient 44",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          },
+          {
+            "DisplayText": "<str:9>",
+            "GroupRecipientToInclude": "Recipient 45",
+            "MemberCount": 12,
+            "ShowMemberCount": true
+          }
+        ]
+      }
+    ],
+    "Email": "<str:20>",
+    "MobilePhone": "<str:11>",
+    "Address": null,
+    "UserName": "parent0001",
+    "Category": "Guardian",
+    "AvailableSchools": null,
+    "PrimarySchoolCode": null,
+    "PrimarySchoolName": null
+  },
+  "PermissionUrl": "<str:95>",
+  "IsArchiveEnabled": true,
+  "IsAbsentCommentEnabled": false,
+  "IsSecuirtyBlurEnabled": true,
+  "ArchiveFromDate": "2022-08-01T00:00:00+02:00",
+  "ArchiveToDate": "2026-04-30T00:00:00+02:00",
+  "IsDelayMessageOn": false,
+  "DelayMessageCounter": 30,
+  "SensitiveInformationHtml": "<str:1396>",
+  "IsInternetBlockEnabled": true,
+  "InternetBlockForSchools": "<str:463>",
+  "InternetBlockStartTime": "<str:4>",
+  "InternetBlockEndTime": "<str:4>",
+  "InternetBlockTitle": "<str:13>",
+  "InternetBlockText": "<str:165>",
+  "InternetBlockageFromClass": 1,
+  "InternetBlockageToClass": 7,
+  "MaxRecipientsForParentsAndStudents": 5,
+  "MessageOverviewNote": "<str:69>",
+  "LiveFeedActivationForSchools": "<str:91>"
+}

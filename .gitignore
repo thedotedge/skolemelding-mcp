@@ -1,0 +1,12 @@
+probe-out/
+.venv/
+__pycache__/
+dist/
+.ruff_cache/
+.pytest_cache/
+.pyright/
+*.egg-info/
+.serena/
+
+# local work-in-progress notes (not published)
+.wip/
