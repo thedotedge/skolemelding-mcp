@@ -5,7 +5,7 @@
 <h1>Skolemelding MCP</h1>
 
 <p>
-  <strong>Read-only access to Oslo's Skolemelding parent app from your own AI assistant.</strong>
+  <strong>Unofficial, read-only access to your own messages in Oslo's Skolemelding parent app, from your own AI assistant.</strong>
   <br />
   Ask "what did the school send this week for Ola?" instead of scrolling through the app.
   <br />
@@ -17,6 +17,8 @@
   <a href="#-usage">Usage</a>
   ·
   <a href="#-troubleshooting">Troubleshooting</a>
+  ·
+  <a href="#-disclaimer">Disclaimer</a>
 </p>
 
 <p>
@@ -24,7 +26,7 @@
   <a href="https://chatgpt.com/?q=Help%20me%20install%20Skolemelding%20MCP%2C%20an%20unofficial%20read-only%20MCP%20server%20for%20Oslo%27s%20Skolemelding%20parent%20app.%20Read%20https%3A%2F%2Fgithub.com%2Fthedotedge%2Fskolemelding-mcp%2C%20ask%20which%20MCP%20client%20I%20use%2C%20then%20walk%20me%20through%20installing%20it%20and%20signing%20in%2C%20step%20by%20step."><img src="https://img.shields.io/badge/Install_with-ChatGPT-10A37F?style=for-the-badge" alt="Install with ChatGPT"></a>
 </p>
 
-<sub>Unofficial; not affiliated with Oslo kommune, Utdanningsetaten or CGI; may break at any time; you are responsible for your own account.</sub>
+<sub>Unofficial project by a parent. Not affiliated with, endorsed by or supported by Oslo kommune, Utdanningsetaten or CGI. It may break at any time. You use it at your own risk and are responsible for your own account. See the <a href="#-disclaimer">Disclaimer</a>.</sub>
 
 </div>
 
@@ -32,7 +34,7 @@
 
 I'm a parent in Oslo, and most of what the school tells us arrives through Skolemelding. That's a lot of messages to keep up with, and the app is built for reading them one by one. I wanted to ask "is there anything I need to answer this week?" and get an answer.
 
-Skolemelding MCP is an [MCP](https://modelcontextprotocol.io) server and CLI that gives an MCP client (Claude Desktop, Claude Code and others) read access to **Skolemelding foresatte**, the parent app, using your own ID-porten sign-in. It runs on your machine, under your account, with nothing in between.
+Skolemelding MCP is an [MCP](https://modelcontextprotocol.io) server and CLI that lets an MCP client (Claude Desktop, Claude Code and others) read your messages in **Skolemelding foresatte**, the parent app, using your own ID-porten sign-in. It runs on your machine, under your account, with nothing in between. It shows only what your own account can already see in the app, after you sign in yourself.
 
 What it does:
 
@@ -129,7 +131,7 @@ The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%A
 
 ### Prerequisites
 
-- A parent account in Skolemelding (Oslo), with BankID or MinID.
+- Your own parent account in Skolemelding (Oslo), with BankID or MinID.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs Python 3.14 for you if needed.
 - An MCP client, for example [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) or Claude Desktop.
 
@@ -221,7 +223,7 @@ Your assistant can also start a sign-in itself with the `login` tool and follow 
 
 | Variable | Required | Meaning |
 | --- | --- | --- |
-| `SKOLEMELDING_APP_VERSION` | Optional | App version to present to the portal, e.g. `6.0.7`. Overrides the default and any discovered version, and turns discovery off. |
+| `SKOLEMELDING_APP_VERSION` | Optional | App version to send to the portal, e.g. `6.0.7`. Overrides the default and any discovered version, and turns discovery off. |
 | `SKOLEMELDING_AUTO_VERSION` | Optional | Set to `0` to turn off app-version discovery and ignore a previously discovered version. |
 | `SKOLEMELDING_BASE_URL` | Optional | Portal origin (default `https://portal.skoleplattform.no`). Only `https://portal.skoleplattform.no`, `https://skoleplattform2025.no` or an `https://….skoleplattform2025.no` origin is accepted, with no path, port or query. |
 | `SKOLEMELDING_TOKEN_STORE` | Optional | Set to `file` to keep credentials in `credentials.json` (0600) in the config directory instead of the OS keychain. Useful on headless Linux. |
@@ -229,7 +231,7 @@ Your assistant can also start a sign-in itself with the `login` tool and follow 
 
 ### App version
 
-The portal checks which version of the Skolemelding app you're on. Skolemelding MCP presents itself as `6.0.7` by default, and `status` and `doctor` show the version in use and where it came from (`env`, `discovered` or `default`).
+The portal checks which version of the Skolemelding app you're on. Skolemelding MCP sends `6.0.7` by default, and `status` and `doctor` show the version in use and where it came from (`env`, `discovered` or `default`).
 
 When the portal says a newer app exists, Skolemelding MCP looks up the current version on the app's public Google Play page. It's a plain page view with no token, cookie or personal data. It runs:
 
@@ -278,6 +280,17 @@ Three rules I'd ask you to keep:
 1. No write endpoints in the allowlist.
 2. No real responses in fixtures. Sanitise names, ids and message text.
 3. Never print the portal user name (it's a national identity number).
+4. Only your own work. Don't add code, text or images you don't have the right to contribute under the MIT license.
+
+## 📜 Disclaimer
+
+- **Unofficial.** This is my own hobby project. It isn't made, endorsed, supported or reviewed by Oslo kommune, Utdanningsetaten, CGI, Digdir or anyone else who runs Skolemelding or ID-porten. Don't contact them for help with it.
+- **How it connects.** Skolemelding MCP uses the same sign-in client and portal as the parent app, with your own BankID or MinID. It has no agreement or approval of its own from the service.
+- **Names.** Skolemelding, ID-porten, BankID, MinID and Google Play are names and trademarks of their owners. I use them only to say what this works with.
+- **Your account, your responsibility.** Using the service is subject to its terms, and to ID-porten's. I can't tell you whether they allow a tool like this. Check for yourself and decide. If the service changes, stops working with this tool or restricts your account, that's not something I can fix or answer for.
+- **Your data, your responsibility.** These are messages about children and other families. Skolemelding MCP is meant for private use in your own family, on your own account. Which AI provider you send messages to, and what you do with them afterwards, is up to you. I never receive any of it.
+- **No warranty.** The software is provided as is, under the MIT license, without warranty or liability of any kind. Nothing in this README is legal advice.
+- **If you run the service or own rights here.** If you represent Oslo kommune, Utdanningsetaten, CGI or another rights holder and want something changed or removed, open an [issue](https://github.com/thedotedge/skolemelding-mcp/issues).
 
 ## 📄 License
 
