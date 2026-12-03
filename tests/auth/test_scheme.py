@@ -125,6 +125,29 @@ def test_linux_refuses_control_characters_in_home(tmp_path: Path, settings: Sett
 
 
 @LINUX_PATHS
+def test_linux_uses_xdg_data_home(tmp_path: Path, settings: Settings) -> None:
+    data = tmp_path / "data"
+    env = {"XDG_DATA_HOME": str(data)}
+    assert ensure_registered(
+        settings, home=tmp_path / "home", platform="linux", runner=Runner(), env=env
+    )
+    assert (data / "applications/skolemelding-mcp-handler.desktop").exists()
+    assert (data / "skolemelding-mcp/login-handler").exists()
+    assert not (tmp_path / "home/.local").exists()
+
+
+@LINUX_PATHS
+@pytest.mark.parametrize("value", ["", "relative/data"])
+def test_linux_ignores_unset_or_relative_xdg_data_home(
+    tmp_path: Path, settings: Settings, value: str
+) -> None:
+    env = {"XDG_DATA_HOME": value}
+    ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), env=env)
+    desktop, launcher = _linux_files(tmp_path)
+    assert desktop.exists() and launcher.exists()
+
+
+@LINUX_PATHS
 def test_linux_rewrites_with_current_python(tmp_path: Path, settings: Settings) -> None:
     ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), python="/old")
     ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), python="/new")

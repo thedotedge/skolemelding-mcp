@@ -7,7 +7,9 @@ through ``sh`` also works where the home directory is mounted noexec.
 
 import contextlib
 import logging
+import os
 import re
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Final
 
@@ -60,8 +62,21 @@ def _safe_path(path: str) -> bool:
     return path.startswith("/") and not any(ord(c) < 0x20 or ord(c) == 0x7F for c in path)
 
 
-def register(scheme: str, python: str, *, home: Path, runner: Runner) -> bool:
-    share = home / ".local" / "share"
+def data_home(home: Path, env: Mapping[str, str]) -> Path:
+    """``$XDG_DATA_HOME`` if set to an absolute path, else ``~/.local/share`` (XDG spec)."""
+    value = env.get("XDG_DATA_HOME", "")
+    return Path(value) if value.startswith("/") else home / ".local" / "share"
+
+
+def register(
+    scheme: str,
+    python: str,
+    *,
+    home: Path,
+    runner: Runner,
+    env: Mapping[str, str] | None = None,
+) -> bool:
+    share = data_home(home, os.environ if env is None else env)
     launcher = share / "skolemelding-mcp" / LAUNCHER
     if not (_safe_path(python) and _safe_path(str(launcher))):
         logger.info("interpreter or home path is not absolute or has control characters")

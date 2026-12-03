@@ -7,7 +7,7 @@ user pastes the URL instead.
 import logging
 import subprocess
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Final
 from urllib.parse import urlsplit
@@ -45,6 +45,7 @@ def ensure_registered(
     runner: Runner | None = None,
     winreg: object | None = None,
     python: str | None = None,
+    env: Mapping[str, str] | None = None,
 ) -> bool:
     """True if the OS should now route the redirect here."""
     plat = sys.platform if platform is None else platform
@@ -64,7 +65,7 @@ def ensure_registered(
         if plat.startswith("linux") or "bsd" in plat:
             from skolemelding_mcp.auth.scheme import linux
 
-            return linux.register(scheme, exe, home=home_dir, runner=run_cmd)
+            return linux.register(scheme, exe, home=home_dir, runner=run_cmd, env=env)
     except Exception as exc:  # never break login over the handler
         logger.warning("could not register the %s:// handler: %s", scheme, exc)
         return False

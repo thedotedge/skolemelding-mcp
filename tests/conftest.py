@@ -12,5 +12,5 @@ def _isolate_home(
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))  # Path.home() on Windows
     monkeypatch.setenv("APPDATA", str(home))
-    for name in ("SKOLEMELDING_APP_VERSION", "SKOLEMELDING_AUTO_VERSION"):
+    for name in ("SKOLEMELDING_APP_VERSION", "SKOLEMELDING_AUTO_VERSION", "XDG_DATA_HOME"):
         monkeypatch.delenv(name, raising=False)
