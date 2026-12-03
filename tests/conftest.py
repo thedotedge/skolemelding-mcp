@@ -10,6 +10,7 @@ def _isolate_home(
     """Never read or write the real config dir (e.g. a discovered app_version.json)."""
     home: Path = tmp_path_factory.mktemp("home")
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))  # Path.home() on Windows
     monkeypatch.setenv("APPDATA", str(home))
     for name in ("SKOLEMELDING_APP_VERSION", "SKOLEMELDING_AUTO_VERSION"):
         monkeypatch.delenv(name, raising=False)

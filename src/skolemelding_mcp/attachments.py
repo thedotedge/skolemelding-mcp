@@ -19,8 +19,7 @@ from skolemelding_mcp.api.models import Attachment, Child
 AttachmentResult = list[TextContent | ImageContent | EmbeddedResource]
 
 MAX_INLINE_BYTES = 1_048_576
-# Only raster formats are shown to the model as images; SVG (scriptable, can carry text and
-# links) and anything else is passed as an embedded resource or saved.
+# Only raster images go inline: SVG can carry script, text and links.
 INLINE_IMAGE_TYPES: Final = frozenset({"image/png", "image/jpeg", "image/gif", "image/webp"})
 MAX_PDF_CHARS = 20_000
 MAX_PDF_PAGES = 50
@@ -33,15 +32,14 @@ _WINDOWS_RESERVED: Final = frozenset(
     | {f"LPT{i}" for i in range(1, 10)}
 )
 _MAX_COPIES: Final = 1000
-# O_NOFOLLOW: never write through a symlink planted at the destination (POSIX only).
+# O_NOFOLLOW: never write through a planted symlink (POSIX).
 _CREATE_FLAGS: Final = (
     os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
 )
 
 
 def safe_filename(name: str) -> str:
-    """A single, portable file name: no directories, control or Windows-reserved characters,
-    no trailing dots or spaces, and no reserved device name (``CON``, ``COM1``, ...)."""
+    """One portable file name: no paths, control or Windows-reserved characters or names."""
     base = re.split(r"[/\\]", name)[-1]
     base = re.sub(r'[\x00-\x1f\x7f:<>"|?*]', "", base).strip().rstrip(" .")
     if base in ("", ".", ".."):
@@ -52,7 +50,7 @@ def safe_filename(name: str) -> str:
 
 
 def _private_dir(path: Path, *, parents: bool = False) -> None:
-    """Create ``path`` 0700 if missing; refuse it if it is a symlink or not a directory."""
+    """Create 0700; refuse a symlink or non-directory."""
     with contextlib.suppress(FileExistsError):
         path.mkdir(mode=0o700, parents=parents)
     st = os.lstat(path)
@@ -61,7 +59,7 @@ def _private_dir(path: Path, *, parents: bool = False) -> None:
 
 
 def _create(directory: Path, filename: str) -> tuple[Path, int]:
-    """Create a new file (never an existing one or a symlink), adding " (n)" when taken."""
+    """Create a new file, never following or overwriting; add " (n)" if taken."""
     stem, suffix = Path(filename).stem, Path(filename).suffix
     for n in range(_MAX_COPIES):
         candidate = directory / (filename if n == 0 else f"{stem} ({n}){suffix}")
@@ -95,8 +93,7 @@ def _pdf_text(data: bytes) -> TextContent:
                 more_pages = True
                 break
             pages.append(page.extract_text() or "")
-            # Later pages only append, so once the stripped text is over the limit the
-            # truncated result below can no longer change.
+            # Pages only append: once over the limit, the result can't change.
             if len("\n".join(pages).strip()) > MAX_PDF_CHARS:
                 break
         text = "\n".join(pages).strip()

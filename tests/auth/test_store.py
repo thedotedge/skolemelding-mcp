@@ -273,6 +273,7 @@ def test_file_store_refuses_files_owned_by_someone_else(
 ) -> None:
     import os
 
+    assert sys.platform != "win32"  # narrows for pyright
     settings, _ = _saved_file_store(tmp_path)
     uid = os.getuid()
     monkeypatch.setattr(os, "getuid", lambda: uid + 1)

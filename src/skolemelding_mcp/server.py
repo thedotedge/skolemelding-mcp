@@ -30,6 +30,7 @@ from skolemelding_mcp.children import resolve_child
 from skolemelding_mcp.config import InvalidArgument, Settings
 from skolemelding_mcp.errors import KNOWN_ERRORS, describe_error
 from skolemelding_mcp.http import PortalHttp
+from skolemelding_mcp.recipients import OwnFamily
 from skolemelding_mcp.render import (
     render_children,
     render_message,
@@ -55,6 +56,7 @@ MIN_LIMIT, MAX_LIMIT = 1, 50
 
 class ApiLike(Protocol):
     def children(self) -> list[Child]: ...
+    def parent_name(self) -> str | None: ...
     def messages(
         self,
         child: Child,
@@ -78,7 +80,7 @@ class LoginLike(Protocol):
 
 
 def _guarded[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
-    """Turn domain and transport errors into tool errors that never leak secrets."""
+    """Map errors to tool errors that never leak secrets."""
 
     @functools.wraps(fn)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
@@ -98,7 +100,7 @@ def _guarded[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
 
 
 class _Runtime:
-    """Lazily builds the portal stack so construction never touches the keychain or network."""
+    """Built lazily: construction never touches the keychain or network."""
 
     def __init__(
         self,
@@ -137,13 +139,21 @@ class _Runtime:
             return self._login
 
     def save_warning(self) -> str | None:
-        """The session's unsaved-rotation warning, if a session has been built."""
         with self._lock:
             return self._session.save_warning if self._session is not None else None
 
     def child(self, selector: str | None) -> tuple[ApiLike, Child]:
         api = self.api()
         return api, resolve_child(api.children(), selector)
+
+
+def _own(api: ApiLike) -> OwnFamily:
+    """Siblings and you count as own."""
+    try:
+        parent = api.parent_name()
+    except Exception:  # best effort
+        parent = None
+    return OwnFamily.of(api.children(), parent)
 
 
 def _parse_since(since: str | None) -> date | None:
@@ -168,10 +178,8 @@ def _start_discovery(
     discoverer: Callable[[Session, Settings], object],
     rescuer: Callable[[PortalHttp, Settings], object],
 ) -> None:
-    """Check for a newer app version in a daemon thread: never blocks tools, never prints.
-
-    A version the portal rejects outright (no session to ask AppUpdateNeeded with) is
-    rescued from Google Play directly; the session's own refresh retries with it later.
+    """Background version check: never blocks or prints. Rescues a rejected version from Google Play
+    directly.
     """
 
     def run() -> None:
@@ -258,7 +266,7 @@ def build_server(
             limit=max(MIN_LIMIT, min(MAX_LIMIT, limit)),
             cursor=cursor,
         )
-        return render_message_list(c, page)
+        return render_message_list(c, page, _own(api_))
 
     @tool(
         "Read one message thread in full. Get message_id and thread_id from list_messages. "
@@ -267,7 +275,7 @@ def build_server(
     @_guarded
     def get_message(message_id: str, thread_id: str, child: str | None = None) -> str:
         api_, c = rt.child(child)
-        return render_message(c, api_.message(c, message_id, thread_id))
+        return render_message(c, api_.message(c, message_id, thread_id), _own(api_))
 
     @tool(
         "Download one attachment of a message and return it (image, PDF with extracted "

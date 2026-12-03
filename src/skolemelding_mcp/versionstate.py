@@ -1,8 +1,4 @@
-"""The app-version discovery state file, ``config_dir/app_version.json``.
-
-Kept free of other project imports so both ``config`` (reads it at startup) and
-``appversion`` (writes it after a check) can use it without an import cycle.
-"""
+"""``config_dir/app_version.json``. No project imports, so config and appversion can both use it."""
 
 import json
 import re
@@ -19,7 +15,7 @@ _VERSION: Final = re.compile(r"[0-9]{1,3}(?:\.[0-9]{1,4}){1,3}")
 
 
 def is_version(value: str) -> bool:
-    """True for 2-4 dot-separated short ASCII integers, e.g. ``6.0.7``."""
+    """2 to 4 dot-separated short ASCII integers, e.g. ``6.0.7``."""
     return _VERSION.fullmatch(value) is not None
 
 
@@ -31,13 +27,10 @@ def _time(value: object) -> float | None:
 
 @dataclass(frozen=True)
 class VersionState:
-    """What discovery last stored. Fields are None when missing or of the wrong type.
+    """Discovery state; fields are None when missing or invalid.
 
-    ``version`` is the last version known to work with the portal (a version found on Google
-    Play is only written here once a portal call with it succeeded). ``checked_at`` is the
-    last completed check (the portal accepted the version, or Google Play answered);
-    ``failed_at`` the last Play fetch that failed. A file whose version is not a valid
-    version string is ignored as a whole.
+    ``version``: last known to work with the portal. ``checked_at``: last completed check.
+    ``failed_at``: last failed Play fetch. An invalid version voids the file.
     """
 
     version: str | None = None
@@ -57,7 +50,7 @@ class VersionState:
         )
 
     def save(self, config_dir: Path) -> None:
-        """Write the state atomically (temp file + rename)."""
+        """Atomic write."""
         ensure_private_dir(config_dir)
         payload: dict[str, object] = {"version": self.version}
         if self.checked_at is not None:

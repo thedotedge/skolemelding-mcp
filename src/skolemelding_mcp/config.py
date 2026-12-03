@@ -1,4 +1,4 @@
-"""Settings for skolemelding-mcp, loaded from environment variables."""
+"""Settings from environment variables."""
 
 import os
 import re
@@ -22,8 +22,8 @@ PORTAL_CLIENT_ID = "consoleAPP"
 USER_AGENT = "okhttp/4.12.0"
 _APP_DIR = "skolemelding-mcp"
 _FALSE = frozenset({"0", "false", "no", "off"})
-# Portal hosts: the current portal and the skoleplattform2025.no domain it appears to be
-# moving to. Nothing else may receive the token.
+# The current portal, and the domain it seems to be moving to. Only these may
+# receive the token.
 PORTAL_HOSTS: Final = frozenset({"portal.skoleplattform.no", "skoleplattform2025.no"})
 PORTAL_HOST_SUFFIX: Final = ".skoleplattform2025.no"
 _LABEL: Final = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
@@ -41,17 +41,13 @@ class InvalidArgument(ValueError):
 
 
 def is_portal_host(host: str) -> bool:
-    """True for the portal hosts the token may be sent to."""
     return _HOSTNAME.fullmatch(host) is not None and (
         host in PORTAL_HOSTS or host.endswith(PORTAL_HOST_SUFFIX)
     )
 
 
 def validate_base_url(raw: str) -> str:
-    """``https://<portal host>`` (an optional trailing ``/`` dropped) or InvalidSetting.
-
-    No path, query, fragment, user info or port: the URL is only an origin.
-    """
+    """The normalised ``https://<portal host>`` origin, or InvalidSetting."""
     bad = InvalidSetting(
         "SKOLEMELDING_BASE_URL must be https://portal.skoleplattform.no or an "
         "https://…skoleplattform2025.no origin, with no path, port, query or user info."
@@ -83,7 +79,6 @@ def version_key(value: str) -> tuple[int, ...]:
 
 
 def is_newer(candidate: str, current: str) -> bool:
-    """True when ``candidate`` is a valid version strictly greater than ``current``."""
     if not is_version(candidate):
         return False
     if not is_version(current):
@@ -92,7 +87,7 @@ def is_newer(candidate: str, current: str) -> bool:
 
 
 class AppVersion:
-    """The effective app version, shared by every component and safe to upgrade at runtime."""
+    """The effective app version; thread-safe and upgradable at runtime."""
 
     def __init__(self, value: str, source: VersionSource) -> None:
         self._lock = threading.Lock()
@@ -111,10 +106,8 @@ class AppVersion:
             return self._source
 
     def upgrade(self, value: str, source: VersionSource) -> bool:
-        """Adopt ``value`` only if it is strictly newer; returns whether it was adopted.
-
-        The adopted value is a *candidate* until ``confirm()`` (a portal call with it
-        succeeded); ``revert()`` goes back to the last confirmed value.
+        """Adopt ``value`` if strictly newer, as a candidate until ``confirm()``. ``revert()``
+        undoes it.
         """
         with self._lock:
             if not is_newer(value, self._value):
@@ -126,13 +119,12 @@ class AppVersion:
 
     @property
     def pending(self) -> bool:
-        """True while the current value is an unconfirmed candidate."""
+        """True while the value is an unconfirmed candidate."""
         with self._lock:
             return self._previous is not None
 
     def confirm(self, sent: str) -> str | None:
-        """Mark the candidate as working if it is ``sent`` (the version the accepting portal
-        call carried); returns it, or None if nothing matching was pending."""
+        """Confirm the candidate if it is ``sent``; return it, or None."""
         with self._lock:
             if self._previous is None or self._value != sent:
                 return None
@@ -140,7 +132,7 @@ class AppVersion:
             return self._value
 
     def revert(self, rejected: str) -> bool:
-        """Go back to the last confirmed value if ``rejected`` is the pending candidate."""
+        """Revert if ``rejected`` is the pending candidate."""
         with self._lock:
             if self._previous is None or self._value != rejected:
                 return False
@@ -183,14 +175,12 @@ def _config_dir(env: Mapping[str, str]) -> Path:
 
 
 def read_discovered_version(config_dir: Path) -> str | None:
-    """The version stored by auto-discovery, if the file is present and valid."""
     version = VersionState.load(config_dir).version
     return version if version is not None and is_version(version) else None
 
 
 def _app_version(env: Mapping[str, str], config_dir: Path, *, auto: bool) -> AppVersion:
-    """Precedence: SKOLEMELDING_APP_VERSION > discovered (if newer and discovery is on) >
-    built-in default."""
+    """Env override, then discovered (if newer and enabled), then the default."""
     from_env = env.get("SKOLEMELDING_APP_VERSION")
     if from_env:
         if not is_version(from_env):

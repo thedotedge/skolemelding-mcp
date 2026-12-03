@@ -1,7 +1,6 @@
-"""One mapping from known errors to short, secret-free messages for the CLI and MCP tools.
+"""Known errors mapped to short, secret-free messages.
 
-Domain errors carry messages written to be shown. Library errors (httpx, pydantic, json) can
-echo URLs, response bodies or tokens, so only their type or HTTP status is ever surfaced.
+Library errors can echo URLs, bodies or tokens, so only their type or HTTP status is shown.
 """
 
 import json
@@ -23,8 +22,7 @@ NETWORK_ERROR: Final = (
 BAD_DATA: Final = "Skolemelding returned data in an unexpected format."
 INVALID_VALUE: Final = "An argument or a value from Skolemelding was invalid."
 
-# Our own errors: their messages are built from constants (plus our own values such as the
-# app version), never from response bodies, so they are safe to show.
+# Our errors: messages built from constants, safe to show.
 _DOMAIN_ERRORS: Final = (
     AuthError,
     StoreUnavailable,
@@ -41,7 +39,7 @@ KNOWN_ERRORS: Final = (*_DOMAIN_ERRORS, ValueError, httpx.HTTPError)
 
 
 def describe_error(exc: BaseException) -> str | None:
-    """A one-line, secret-free description of a known error; None for anything else."""
+    """None for unknown errors."""
     if isinstance(exc, pydantic.ValidationError | json.JSONDecodeError):
         return BAD_DATA  # their text may echo response data
     if isinstance(exc, httpx.HTTPStatusError):

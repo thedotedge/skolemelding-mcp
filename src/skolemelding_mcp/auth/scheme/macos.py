@@ -1,9 +1,5 @@
-"""macOS: a tiny AppleScript applet that declares the URL scheme, registered with LaunchServices.
-
-The applet (``~/Library/Application Support/skolemelding-mcp/SkolemeldingLogin.app``) is
-compiled with ``osacompile``; its ``open location`` handler runs ``handle-redirect``. Editing
-``Info.plist`` breaks osacompile's signature, so the bundle is re-signed ad hoc before
-``lsregister -f``. Any failure means "paste the URL instead".
+"""macOS: an AppleScript applet declaring the URL scheme, re-signed ad hoc after editing Info.plist
+and registered with lsregister.
 """
 
 import logging

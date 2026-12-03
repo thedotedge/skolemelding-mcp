@@ -13,6 +13,7 @@ from skolemelding_mcp.api.models import (
     Page,
     Teacher,
 )
+from skolemelding_mcp.recipients import OwnFamily, limit_names, limit_recipients
 
 OSLO = ZoneInfo("Europe/Oslo")
 WEEKDAYS = ["man", "tir", "ons", "tor", "fre", "lør", "søn"]
@@ -37,7 +38,7 @@ _BLOCK_TAGS = frozenset(
 
 
 def _collapse(s: str) -> str:
-    """Collapse every whitespace run to one space (keeps a leading/trailing space)."""
+    """Collapse whitespace runs (keeps a leading or trailing space)."""
     return re.sub(r"\s+", " ", s)
 
 
@@ -97,7 +98,7 @@ class _TextExtractor(HTMLParser):
 
 
 def _safe_href(href: str | None) -> str | None:
-    """The link target as plain text, only for http(s) and mailto; other schemes dropped."""
+    """Plain-text link target; only http(s) and mailto."""
     if not href:
         return None
     url = re.sub(r"[\x00-\x20\x7f]", "", href)
@@ -109,11 +110,7 @@ def _safe_href(href: str | None) -> str | None:
 
 
 def neutralise(text: str) -> str:
-    """Make third-party text inert as Markdown: no images, links or raw HTML can form.
-
-    Backslashes are escaped first so an existing ``\\`` can't cancel the escapes below;
-    every ``[`` (needed by links and ``![`` images) and ``<`` (raw HTML, autolinks) is escaped.
-    """
+    """Make third-party text inert Markdown: escape backslashes first, then every [ and <."""
     return text.replace("\\", "\\\\").replace("[", "\\[").replace("<", "\\<")
 
 
@@ -127,7 +124,7 @@ def html_to_text(html: str) -> str:
 
 
 def _inline(s: str) -> str:
-    """Make a field safe for single-line Markdown interpolation."""
+    """Safe for single-line Markdown."""
     s = neutralise(_ident(s))
     return s.replace("*", "\\*").replace("_", "\\_")
 
@@ -138,7 +135,7 @@ def _ident(s: str) -> str:
 
 
 def _code(s: str) -> str:
-    """Inline code span; an empty value renders as "-" (an empty span is invalid Markdown)."""
+    """An empty value renders as "-" (an empty code span is invalid)."""
     ident = _ident(s)
     return f"`{ident}`" if ident else "-"
 
@@ -167,9 +164,10 @@ def render_children(children: list[Child]) -> str:
     return "\n".join(lines)
 
 
-def _summary_line(m: MessageSummary) -> str:
+def _summary_line(own: OwnFamily, m: MessageSummary) -> str:
     marker = "●" if m.unread else "○"
-    line = f"- {marker} {oslo_time(m.sent_at)} — **{_inline(m.subject)}** — {_inline(m.sender)}"
+    sender = _inline(limit_recipients(m.sender, own))
+    line = f"- {marker} {oslo_time(m.sent_at)} — **{_inline(m.subject)}** — {sender}"
     if m.needs_reply:
         line += " · needs reply"
     if m.has_attachments:
@@ -177,7 +175,11 @@ def _summary_line(m: MessageSummary) -> str:
     return f"{line} (message_id: {_code(m.id)}, thread_id: {_code(m.thread_id)})"
 
 
-def render_message_list(child: Child, page: Page[MessageSummary]) -> str:
+def render_message_list(
+    child: Child, page: Page[MessageSummary], own: OwnFamily | None = None
+) -> str:
+    """``own``: all your family's names; defaults to ``child`` alone."""
+    own = own or OwnFamily.of([child])
     if not page.items:
         if not page.next_cursor:
             return "No messages found."
@@ -187,7 +189,7 @@ def render_message_list(child: Child, page: Page[MessageSummary]) -> str:
         )
     lines = [f"## Messages for {_inline(child.first_name)}"]
     for m in page.items:
-        lines.append(_summary_line(m))
+        lines.append(_summary_line(own, m))
         preview = _preview(m.preview)
         if preview:
             lines.append(f"  {preview}")
@@ -199,22 +201,24 @@ def render_message_list(child: Child, page: Page[MessageSummary]) -> str:
     return "\n".join(lines)
 
 
-def render_message(child: Child, msg: MessageDetail) -> str:
+def render_message(child: Child, msg: MessageDetail, own: OwnFamily | None = None) -> str:
+    own = own or OwnFamily.of([child])
     s = msg.summary
+    sender = _inline(limit_recipients(s.sender, own))
     lines = [
         "_Opening this message marks it as read in the Skolemelding app._",
         "",
         f"## {_inline(s.subject)}",
-        f"From: {_inline(s.sender)} — {oslo_time(s.sent_at)} (for {_inline(child.first_name)})",
+        f"From: {sender} — {oslo_time(s.sent_at)} (for {_inline(child.first_name)})",
     ]
     if msg.question:
         lines += ["", f"Question: {_inline(msg.question)}"]
     if msg.confirmed_by:
-        lines.append(f"Confirmed by: {', '.join(_inline(n) for n in msg.confirmed_by)}")
+        lines.append(f"Confirmed by: {_inline(limit_names(msg.confirmed_by, own))}")
     for e in msg.entries:
         lines += [
             "",
-            f"### {_inline(e.author)} — {oslo_time(e.sent_at)}",
+            f"### {_inline(limit_recipients(e.author, own))} — {oslo_time(e.sent_at)}",
             "",
             _quote(neutralise(html_to_text(e.body_html))),
         ]

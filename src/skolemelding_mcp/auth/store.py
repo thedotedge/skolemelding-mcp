@@ -27,15 +27,15 @@ _UNAVAILABLE_HINT = (
 
 
 class Credentials(BaseModel):
-    """Stored state. The device identity persists across logout (token fields become None)."""
+    """The device identity persists across logout."""
 
     refresh_token: str | None = Field(default=None, repr=False)
     # The portal userName is the parent's national identity number: never show or log it.
     user_name: str | None = Field(default=None, repr=False)
     device_id: str
     device_created: int
-    # Random id of the current sign-in. Rotated on every login and logout (kept across token
-    # rotation), so a process can tell that another one signed out or in since it last looked.
+    # Rotated on every login and logout (kept across token rotation), so other
+    # processes notice a sign-in or sign-out.
     generation: str | None = None
 
     @property
@@ -61,8 +61,7 @@ def _parse(raw: str | None, origin: str) -> Credentials | None:
         return Credentials.model_validate_json(raw)
     except ValidationError as exc:
         errors = exc.error_count()
-    # Raised outside the except block and ``from None``: pydantic's error text can echo the
-    # refresh token, so it must not travel along as __cause__ or __context__.
+    # Raised outside except and ``from None``: pydantic's message can echo the token.
     raise StoreUnavailable(f"Stored credentials in {origin} are corrupt: {errors} errors") from None
 
 
@@ -127,7 +126,7 @@ _MAX_FILE_BYTES = 64 * 1024
 
 
 def _check_private(st: os.stat_result, *, directory: bool) -> None:
-    """POSIX: owned by us; a 0600 regular file, or a directory others can't write to."""
+    """POSIX: ours, and a 0600 regular file or a directory others can't write to."""
     if sys.platform == "win32":
         return
     if st.st_uid != os.getuid():
@@ -191,7 +190,7 @@ def open_store(settings: Settings) -> CredentialStore:
 
 
 def device_identity(store: CredentialStore) -> tuple[str, int]:
-    """Return the persisted (device_id, created) pair, creating it once under the lock."""
+    """``(device_id, created)``, created once under the lock."""
     with store.lock():
         creds = store.load()
         if creds is not None:

@@ -360,8 +360,7 @@ def test_fetch_in_flight_across_a_sign_in_change_is_not_cached() -> None:
         calls += 1
         response = real_call(method, path, **kw)
         if calls == 1:
-            # Another process signed in as someone else while this fetch was in flight, and
-            # another data call (a different cache key) noticed it.
+            # Another process signed in as someone else mid-fetch; another call noticed.
             s.generation = "g2"
             with pytest.raises(KeyError):
                 api.teachers(KARI)

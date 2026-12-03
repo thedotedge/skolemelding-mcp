@@ -32,13 +32,11 @@ _SIGNED_OUT = object()  # never equal to a sign-in generation (which may be None
 
 
 class ApiSession(Protocol):
-    """What the API needs from a session (``auth.session.Session`` in production)."""
-
     @property
     def settings(self) -> Settings: ...
 
     def current_generation(self) -> str | None:
-        """The current sign-in's id; raises NotSignedIn when signed out."""
+        """Raises NotSignedIn when signed out."""
         ...
 
     def call(
@@ -60,7 +58,7 @@ def _dt(value: object) -> datetime | None:
 
 
 def _attachments(raw: object, ids: Iterator[int] | None = None) -> list[Attachment]:
-    """Parse attachments; ``ids`` numbers them across a whole message (one shared counter)."""
+    """``ids`` is shared across the whole message."""
     counter = itertools.count(1) if ids is None else ids
     out: list[Attachment] = []
     for item in as_list(raw):
@@ -88,7 +86,7 @@ def _summary(m: Json) -> MessageSummary | None:
     threads = as_dicts(m.get("Threads"))
     return MessageSummary(
         id=str(m.get("Id")),
-        # The app opens a thread-less message with threadId = its message id (live-verified).
+        # A thread-less message uses its own id as threadId (live-verified).
         thread_id=(as_str(threads[0].get("ThreadId")) if threads else "") or str(m.get("Id")),
         subject=as_str(m.get("Header")),
         sender=as_str(m.get("From")),
@@ -102,8 +100,7 @@ def _summary(m: Json) -> MessageSummary | None:
 
 
 def _for_child(m: Json, on_behalf_of: str) -> bool:
-    """True when the item belongs to the child: its ``OnBehalfOf``, or shared with it through
-    ``OnBehalfOfList`` (one message sent to several siblings)."""
+    """Own item, or shared with the child via ``OnBehalfOfList``."""
     if as_str(m.get("OnBehalfOf")) == on_behalf_of:
         return True
     return any(as_str(x) == on_behalf_of for x in as_list(m.get("OnBehalfOfList")))
@@ -133,12 +130,7 @@ class SkolemeldingApi:
         self._generation: str | object | None = None
 
     def _sync(self) -> None:
-        """Never serve cached data across a sign-out or a new sign-in (in any process).
-
-        Runs before every read, cached or not. The session reads the stored sign-in each time,
-        so a sign-out or sign-in in another process is seen on the next call; clearing the
-        cache also keeps fetches still in flight from storing the old sign-in's data.
-        """
+        """Clear the cache when the sign-in changes in any process. Runs before every read."""
         try:
             generation = self._session.current_generation()
         except NotSignedIn:
@@ -153,7 +145,6 @@ class SkolemeldingApi:
 
     @classmethod
     def create(cls, session: ApiSession) -> SkolemeldingApi:
-        """The production setup: responses cached for 60 seconds."""
         return cls(session, TtlCache(60))
 
     def _get(self, path: str, params: dict[str, str] | None = None) -> Any:
@@ -162,19 +153,18 @@ class SkolemeldingApi:
         return response.json()
 
     def parent_name(self) -> str | None:
-        """The signed-in parent's display name (never the portal userName, which is a
-        national identity number). None when the portal does not provide one."""
+        """Display name; never the portal userName (a national ID)."""
         self._sync()
         return self._cache.get_or_set(("parent_name",), self._load_parent_name)
 
     def _child_info(self) -> Json:
-        """Raw GetChildInfo, cached on its own so children() and parent_name() share it."""
+        """Shared by children() and parent_name()."""
         return self._cache.get_or_set(
             ("raw", "GetChildInfo"), lambda: self._get("/api/MyProfile/GetChildInfo")
         )
 
     def _mobile_settings(self, version: str) -> Json:
-        """Raw mobilesettings, cached on its own so children() and parent_name() share it."""
+        """Shared by children() and parent_name()."""
         return self._cache.get_or_set(
             ("raw", "mobilesettings", version),
             lambda: self._get("/api/v1/mobilesettings", {"appVersion": version}),
@@ -283,7 +273,7 @@ class SkolemeldingApi:
             if since is not None and summary.sent_at.date() < since:
                 continue
             items.append(summary)
-        # Don't trust strict newest-first order: stop only when the whole page is older.
+        # Order isn't guaranteed: stop only when the whole page is older.
         all_older = since is not None and dated > 0 and older == dated
         more = len(raw) == limit and not all_older
         return Page(items=items, next_cursor=str(page + 1) if more else None)

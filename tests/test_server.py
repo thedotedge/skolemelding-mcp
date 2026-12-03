@@ -97,6 +97,9 @@ class FakeApi:
             raise self.fail
         return self._children
 
+    def parent_name(self) -> str | None:
+        return "Mor Nordmann"
+
     def messages(self, c: Child, **kwargs: Any) -> Page[MessageSummary]:
         self.messages_kwargs = kwargs
         return Page(items=[SUMMARY], next_cursor=None)
