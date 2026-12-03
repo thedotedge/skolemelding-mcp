@@ -7,12 +7,15 @@ never chose to have their names sent to anyone's AI provider, so only staff, you
 child's family and a single conversation partner are named; the rest become a count.
 """
 
+import re
 from collections.abc import Iterable
 
 from skolemelding_mcp.api.models import Child
 
 # Plain names (no parentheses) are usually staff; past this many it's a list of pupils.
 _MAX_PLAIN = 3
+# A whole class addressed by role, e.g. "3A (F + E)": guardians and pupils of 3A. No person.
+_GROUP = re.compile(r"\d{1,2}\s?[A-Za-zÆØÅæøå]{0,3} \([A-ZÆØÅ]{1,2}(?:\s*\+\s*[A-ZÆØÅ]{1,2})*\)")
 
 
 def split_parties(text: str) -> list[str]:
@@ -34,6 +37,10 @@ def split_parties(text: str) -> list[str]:
     return [p.strip() for p in parties if p.strip()]
 
 
+def _is_group(party: str) -> bool:
+    return _GROUP.fullmatch(party) is not None
+
+
 def _is_own(party: str, child: Child) -> bool:
     return bool(child.full_name) and child.full_name.casefold() in party.casefold()
 
@@ -51,14 +58,14 @@ def _join(kept: list[str], hidden: int, one: str, many: str) -> str:
 def limit_recipients(text: str, child: Child) -> str:
     """``text`` with other families' names replaced by a count when there are several."""
     parties = split_parties(text)
-    families = [p for p in parties if "(" in p and not _is_own(p, child)]
+    families = [p for p in parties if "(" in p and not _is_own(p, child) and not _is_group(p)]
     hide_families = len(families) > 1
     kept: list[str] = []
     hidden_families = 0
     hidden_plain = 0
     plain = 0
     for p in parties:
-        if _is_own(p, child):
+        if _is_own(p, child) or _is_group(p):
             kept.append(p)
         elif "(" in p:
             if hide_families:

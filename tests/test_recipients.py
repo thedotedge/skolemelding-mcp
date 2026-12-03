@@ -79,3 +79,11 @@ def test_limit_names_for_confirmations() -> None:
         "Mor Nordmann (Kari Nordmann) + 2 others"
     )
     assert limit_names(["Per Hansen"], CHILD) == "1 other"
+
+
+def test_class_groups_are_named_not_counted_as_families() -> None:
+    # Seen live: a message to two classes, "<class> (<roles>)", e.g. guardians + pupils.
+    assert limit_recipients("3A (F + E), 3B (F + E)", CHILD) == "3A (F + E), 3B (F + E)"
+    assert limit_recipients("Lærer Larsen, 10C (F)", CHILD) == "Lærer Larsen, 10C (F)"
+    mixed = f"3A (F + E), {CLASS_LIST}"
+    assert limit_recipients(mixed, CHILD).startswith("3A (F + E), Kari Nordmann (")
