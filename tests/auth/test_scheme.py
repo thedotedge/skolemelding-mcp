@@ -1,4 +1,5 @@
 import plistlib
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 from types import TracebackType
@@ -38,17 +39,30 @@ class Runner:
 # -- Linux ---------------------------------------------------------------------------------
 
 
+# Checks POSIX paths and modes; the Linux code itself only runs on Linux.
+LINUX_PATHS = pytest.mark.skipif(sys.platform == "win32", reason="POSIX paths and modes")
+
+
+def _linux_files(home: Path) -> tuple[Path, Path]:
+    return (
+        home / ".local/share/applications/skolemelding-mcp-handler.desktop",
+        home / ".local/share/skolemelding-mcp/login-handler",
+    )
+
+
+@LINUX_PATHS
 def test_linux_desktop_file(tmp_path: Path, settings: Settings) -> None:
     runner = Runner()
     ok = ensure_registered(settings, home=tmp_path, platform="linux", runner=runner, python=PYTHON)
     assert ok is True
-    desktop = tmp_path / ".local/share/applications/skolemelding-mcp-handler.desktop"
+    desktop, launcher = _linux_files(tmp_path)
     lines = desktop.read_text().splitlines()
     assert "[Desktop Entry]" in lines
     assert "Type=Application" in lines
     assert "NoDisplay=true" in lines
     assert f"MimeType=x-scheme-handler/{SCHEME};" in lines
-    assert f'Exec="{PYTHON}" -m skolemelding_mcp handle-redirect -- %u' in lines
+    # A bare path: xdg-open's generic mode takes the first word literally, quotes included.
+    assert f"Exec={launcher} %u" in lines
     assert runner.calls[0] == [
         "xdg-mime",
         "default",
@@ -58,22 +72,45 @@ def test_linux_desktop_file(tmp_path: Path, settings: Settings) -> None:
     assert runner.calls[1][0] == "update-desktop-database"
 
 
-def test_linux_exec_quotes_special_characters(tmp_path: Path, settings: Settings) -> None:
-    ensure_registered(
-        settings, home=tmp_path, platform="linux", runner=Runner(), python='/a"b$c%d/py'
+@LINUX_PATHS
+def test_linux_launcher_runs_the_interpreter(tmp_path: Path, settings: Settings) -> None:
+    ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), python=PYTHON)
+    _, launcher = _linux_files(tmp_path)
+    assert launcher.read_text() == (
+        f"#!/bin/sh\nexec '{PYTHON}' -m skolemelding_mcp handle-redirect -- \"$@\"\n"
     )
-    desktop = tmp_path / ".local/share/applications/skolemelding-mcp-handler.desktop"
+    assert launcher.stat().st_mode & 0o777 == 0o700
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX shell")
+def test_linux_launcher_passes_the_url_verbatim(tmp_path: Path, settings: Settings) -> None:
+    import subprocess
+
+    fake = tmp_path / "it's $py"
+    fake.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    fake.chmod(0o700)
+    ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), python=str(fake))
+    _, launcher = _linux_files(tmp_path)
+    url = f"{SCHEME}://oauth?code=a b&state=$x;`y`"
+    out = subprocess.run([str(launcher), url], capture_output=True, text=True, check=True)
+    assert out.stdout.splitlines() == ["-m", "skolemelding_mcp", "handle-redirect", "--", url]
+
+
+@LINUX_PATHS
+def test_linux_exec_quotes_only_when_needed(tmp_path: Path, settings: Settings) -> None:
+    home = tmp_path / "my home"
+    ensure_registered(settings, home=home, platform="linux", runner=Runner(), python=PYTHON)
+    desktop, launcher = _linux_files(home)
     exec_line = next(x for x in desktop.read_text().splitlines() if x.startswith("Exec="))
-    # Quoting rule escapes " and $ with a backslash; the string rule then doubles backslashes.
-    assert exec_line == 'Exec="/a\\\\"b\\\\$c%%d/py" -m skolemelding_mcp handle-redirect -- %u'
+    assert exec_line == f'Exec="{launcher}" %u'
 
 
 def test_linux_rewrites_with_current_python(tmp_path: Path, settings: Settings) -> None:
     ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), python="/old")
     ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), python="/new")
-    desktop = tmp_path / ".local/share/applications/skolemelding-mcp-handler.desktop"
-    assert '"/new"' in desktop.read_text()
-    assert '"/old"' not in desktop.read_text()
+    _, launcher = _linux_files(tmp_path)
+    assert "'/new'" in launcher.read_text()
+    assert "'/old'" not in launcher.read_text()
 
 
 def test_linux_without_xdg_mime(tmp_path: Path, settings: Settings) -> None:
