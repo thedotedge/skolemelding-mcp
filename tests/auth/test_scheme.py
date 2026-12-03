@@ -83,7 +83,12 @@ def test_linux_without_xdg_mime(tmp_path: Path, settings: Settings) -> None:
 
 def test_linux_update_desktop_database_is_best_effort(tmp_path: Path, settings: Settings) -> None:
     runner = Runner(missing="update-desktop-database")
-    assert ensure_registered(settings, home=tmp_path, platform="linux", runner=runner) is True
+    assert (
+        ensure_registered(
+            settings, home=tmp_path, platform="linux", runner=runner, python="/usr/bin/python3"
+        )
+        is True
+    )
 
 
 # -- Windows -------------------------------------------------------------------------------
