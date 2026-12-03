@@ -1,7 +1,8 @@
 """Linux: a hidden ``.desktop`` entry for ``x-scheme-handler/<scheme>`` plus ``xdg-mime``.
 
-``Exec`` runs a small launcher script, so it stays a bare path plus ``%u``: xdg-open's generic
-mode (no desktop environment) takes the first word literally, quotes included.
+``Exec`` is ``/bin/sh <launcher> %u``. xdg-open's generic mode (no desktop environment) takes
+the first word literally, quotes included, so it must never need quoting; running the launcher
+through ``sh`` also works where the home directory is mounted noexec.
 """
 
 import contextlib
@@ -11,7 +12,7 @@ from pathlib import Path
 from typing import Final
 
 from skolemelding_mcp.auth.scheme import MODULE_ARGS, Runner
-from skolemelding_mcp.fsutil import atomic_write_text
+from skolemelding_mcp.fsutil import atomic_write_text, ensure_private_dir
 
 logger = logging.getLogger("skolemelding_mcp.auth.scheme")
 
@@ -47,26 +48,26 @@ def desktop_entry(scheme: str, launcher: Path) -> str:
             "Name=Skolemelding MCP login",
             "NoDisplay=true",
             "Terminal=false",
-            f"Exec={exec_arg(str(launcher))} %u",
+            f"Exec=/bin/sh {exec_arg(str(launcher))} %u",
             f"MimeType=x-scheme-handler/{scheme};",
             "",
         ]
     )
 
 
-def _safe_interpreter(python: str) -> bool:
-    """Absolute and free of control characters."""
-    return python.startswith("/") and not any(ord(c) < 0x20 or ord(c) == 0x7F for c in python)
+def _safe_path(path: str) -> bool:
+    """Absolute and free of control characters, which would break the generated files."""
+    return path.startswith("/") and not any(ord(c) < 0x20 or ord(c) == 0x7F for c in path)
 
 
 def register(scheme: str, python: str, *, home: Path, runner: Runner) -> bool:
-    if not _safe_interpreter(python):
-        logger.info("interpreter path is not absolute or has control characters; not registering")
-        return False
     share = home / ".local" / "share"
     launcher = share / "skolemelding-mcp" / LAUNCHER
-    launcher.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write_text(launcher, launcher_script(python), mode=0o700)
+    if not (_safe_path(python) and _safe_path(str(launcher))):
+        logger.info("interpreter or home path is not absolute or has control characters")
+        return False
+    ensure_private_dir(launcher.parent)
+    atomic_write_text(launcher, launcher_script(python), mode=0o600)
     apps = share / "applications"
     apps.mkdir(parents=True, exist_ok=True)
     atomic_write_text(apps / DESKTOP_FILE, desktop_entry(scheme, launcher), mode=0o644)

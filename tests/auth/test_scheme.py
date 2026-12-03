@@ -7,6 +7,7 @@ from types import TracebackType
 import pytest
 
 from skolemelding_mcp.auth.scheme import ensure_registered
+from skolemelding_mcp.auth.scheme.linux import exec_arg
 from skolemelding_mcp.config import Settings, load_settings
 
 SCHEME = "com.cgi.oslomelding.foresatte"
@@ -61,8 +62,8 @@ def test_linux_desktop_file(tmp_path: Path, settings: Settings) -> None:
     assert "Type=Application" in lines
     assert "NoDisplay=true" in lines
     assert f"MimeType=x-scheme-handler/{SCHEME};" in lines
-    # A bare path: xdg-open's generic mode takes the first word literally, quotes included.
-    assert f"Exec={launcher} %u" in lines
+    # xdg-open's generic mode takes the first word literally: it must never need quotes.
+    assert f"Exec=/bin/sh {exec_arg(str(launcher))} %u" in lines
     assert runner.calls[0] == [
         "xdg-mime",
         "default",
@@ -79,7 +80,8 @@ def test_linux_launcher_runs_the_interpreter(tmp_path: Path, settings: Settings)
     assert launcher.read_text() == (
         f"#!/bin/sh\nexec '{PYTHON}' -m skolemelding_mcp handle-redirect -- \"$@\"\n"
     )
-    assert launcher.stat().st_mode & 0o777 == 0o700
+    assert launcher.stat().st_mode & 0o777 == 0o600  # run by /bin/sh: works on noexec homes
+    assert launcher.parent.stat().st_mode & 0o777 == 0o700
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX shell")
@@ -92,7 +94,12 @@ def test_linux_launcher_passes_the_url_verbatim(tmp_path: Path, settings: Settin
     ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), python=str(fake))
     _, launcher = _linux_files(tmp_path)
     url = f"{SCHEME}://oauth?code=a b&state=$x;`y`"
-    out = subprocess.run([str(launcher), url], capture_output=True, text=True, check=True)
+    try:
+        out = subprocess.run(["/bin/sh", str(launcher), url], capture_output=True, text=True)
+    except PermissionError:
+        pytest.skip("temp directory is noexec")
+    if out.returncode == 126:
+        pytest.skip("temp directory is noexec")
     assert out.stdout.splitlines() == ["-m", "skolemelding_mcp", "handle-redirect", "--", url]
 
 
@@ -102,9 +109,22 @@ def test_linux_exec_quotes_only_when_needed(tmp_path: Path, settings: Settings) 
     ensure_registered(settings, home=home, platform="linux", runner=Runner(), python=PYTHON)
     desktop, launcher = _linux_files(home)
     exec_line = next(x for x in desktop.read_text().splitlines() if x.startswith("Exec="))
-    assert exec_line == f'Exec="{launcher}" %u'
+    assert exec_line == f'Exec=/bin/sh "{launcher}" %u'
 
 
+def test_exec_arg_escapes_reserved_characters() -> None:
+    assert exec_arg("/plain/path") == "/plain/path"
+    # Quoting rule escapes " and $ with a backslash; the string rule then doubles backslashes.
+    assert exec_arg('/a"b$c%d/x y') == '"/a\\\\"b\\\\$c%%d/x y"'
+
+
+@LINUX_PATHS
+def test_linux_refuses_control_characters_in_home(tmp_path: Path, settings: Settings) -> None:
+    home = tmp_path / "a\nMimeType=x"
+    assert ensure_registered(settings, home=home, platform="linux", runner=Runner()) is False
+
+
+@LINUX_PATHS
 def test_linux_rewrites_with_current_python(tmp_path: Path, settings: Settings) -> None:
     ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), python="/old")
     ensure_registered(settings, home=tmp_path, platform="linux", runner=Runner(), python="/new")
@@ -113,11 +133,13 @@ def test_linux_rewrites_with_current_python(tmp_path: Path, settings: Settings) 
     assert "'/old'" not in launcher.read_text()
 
 
+@LINUX_PATHS
 def test_linux_without_xdg_mime(tmp_path: Path, settings: Settings) -> None:
     runner = Runner(missing="xdg-mime")
     assert ensure_registered(settings, home=tmp_path, platform="linux", runner=runner) is False
 
 
+@LINUX_PATHS
 def test_linux_update_desktop_database_is_best_effort(tmp_path: Path, settings: Settings) -> None:
     runner = Runner(missing="update-desktop-database")
     assert (
