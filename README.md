@@ -116,7 +116,7 @@ flowchart LR
 | Coordination files | `auth.lock`, `relay.json`, `relay.json.lock` in the config directory |
 | App version state | `app_version.json` in the config directory (the last version the portal accepted) |
 | Large attachments | `~/Downloads/skolemelding/<child>/`, only when you ask for one (directories 0700, files 0600, symlinked directories refused, existing files never overwritten) |
-| Sign-in link handler | Linux: `~/.local/share/applications/skolemelding-mcp-handler.desktop` (set with `xdg-mime`) · macOS: `~/Library/Application Support/skolemelding-mcp/SkolemeldingLogin.app` · Windows: `HKCU\Software\Classes\com.cgi.oslomelding.foresatte` |
+| Sign-in link handler | Linux: `~/.local/share/applications/skolemelding-mcp-handler.desktop` (set with `xdg-mime`) and the launcher it runs, `~/.local/share/skolemelding-mcp/login-handler` (under `$XDG_DATA_HOME` instead of `~/.local/share` when that's set) · macOS: `~/Library/Application Support/skolemelding-mcp/SkolemeldingLogin.app` · Windows: `HKCU\Software\Classes\com.cgi.oslomelding.foresatte` |
 
 The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%APPDATA%\skolemelding-mcp` on Windows.
 
