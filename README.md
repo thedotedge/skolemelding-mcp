@@ -130,11 +130,11 @@ The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%A
 
 ### Installation
 
-It's not on PyPI yet, so the commands below install the `v1.0.1` release straight from GitHub.
+It's not on PyPI yet, so the commands below install the `v1.0.2` release straight from GitHub.
 
 1. Sign in once from a terminal:
    ```sh
-   uvx --from git+https://github.com/thedotedge/skolemelding-mcp@v1.0.1 skolemelding-mcp login
+   uvx --from git+https://github.com/thedotedge/skolemelding-mcp@v1.0.2 skolemelding-mcp login
    ```
    Your browser opens ID-porten. After BankID or MinID, let the browser open "Skolemelding MCP login" and the terminal confirms you're signed in.
 
@@ -142,7 +142,7 @@ It's not on PyPI yet, so the commands below install the `v1.0.1` release straigh
 
    **Claude Code:**
    ```sh
-   claude mcp add skolemelding -- uvx --from git+https://github.com/thedotedge/skolemelding-mcp@v1.0.1 skolemelding-mcp
+   claude mcp add skolemelding -- uvx --from git+https://github.com/thedotedge/skolemelding-mcp@v1.0.2 skolemelding-mcp
    ```
 
    **Claude Desktop** (`claude_desktop_config.json`):
@@ -151,7 +151,7 @@ It's not on PyPI yet, so the commands below install the `v1.0.1` release straigh
      "mcpServers": {
        "skolemelding": {
          "command": "uvx",
-         "args": ["--from", "git+https://github.com/thedotedge/skolemelding-mcp@v1.0.1", "skolemelding-mcp"]
+         "args": ["--from", "git+https://github.com/thedotedge/skolemelding-mcp@v1.0.2", "skolemelding-mcp"]
        }
      }
    }
@@ -159,7 +159,7 @@ It's not on PyPI yet, so the commands below install the `v1.0.1` release straigh
 
 3. Check that it works:
    ```sh
-   uvx --from git+https://github.com/thedotedge/skolemelding-mcp@v1.0.1 skolemelding-mcp doctor
+   uvx --from git+https://github.com/thedotedge/skolemelding-mcp@v1.0.2 skolemelding-mcp doctor
    ```
 
 ## 💬 Usage
