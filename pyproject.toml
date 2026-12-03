@@ -1,6 +1,6 @@
 [project]
 name = "skolemelding-mcp"
-version = "0.1.0"
+version = "1.0.1"
 description = "Unofficial read-only MCP server and CLI for Oslo's Skolemelding foresatte app"
 readme = "README.md"
 license = "MIT"
