@@ -30,6 +30,7 @@ from skolemelding_mcp.children import resolve_child
 from skolemelding_mcp.config import InvalidArgument, Settings
 from skolemelding_mcp.errors import KNOWN_ERRORS, describe_error
 from skolemelding_mcp.http import PortalHttp
+from skolemelding_mcp.recipients import OwnFamily
 from skolemelding_mcp.render import (
     render_children,
     render_message,
@@ -55,6 +56,7 @@ MIN_LIMIT, MAX_LIMIT = 1, 50
 
 class ApiLike(Protocol):
     def children(self) -> list[Child]: ...
+    def parent_name(self) -> str | None: ...
     def messages(
         self,
         child: Child,
@@ -144,6 +146,15 @@ class _Runtime:
     def child(self, selector: str | None) -> tuple[ApiLike, Child]:
         api = self.api()
         return api, resolve_child(api.children(), selector)
+
+
+def _own(api: ApiLike) -> OwnFamily:
+    """Your family's names, so siblings and your own confirmations aren't counted as others."""
+    try:
+        parent = api.parent_name()
+    except Exception:  # best-effort: without it your own confirmations show as a count
+        parent = None
+    return OwnFamily.of(api.children(), parent)
 
 
 def _parse_since(since: str | None) -> date | None:
@@ -258,7 +269,7 @@ def build_server(
             limit=max(MIN_LIMIT, min(MAX_LIMIT, limit)),
             cursor=cursor,
         )
-        return render_message_list(c, page)
+        return render_message_list(c, page, _own(api_))
 
     @tool(
         "Read one message thread in full. Get message_id and thread_id from list_messages. "
@@ -267,7 +278,7 @@ def build_server(
     @_guarded
     def get_message(message_id: str, thread_id: str, child: str | None = None) -> str:
         api_, c = rt.child(child)
-        return render_message(c, api_.message(c, message_id, thread_id))
+        return render_message(c, api_.message(c, message_id, thread_id), _own(api_))
 
     @tool(
         "Download one attachment of a message and return it (image, PDF with extracted "

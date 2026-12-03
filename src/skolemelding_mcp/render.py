@@ -13,7 +13,7 @@ from skolemelding_mcp.api.models import (
     Page,
     Teacher,
 )
-from skolemelding_mcp.recipients import limit_names, limit_recipients
+from skolemelding_mcp.recipients import OwnFamily, limit_names, limit_recipients
 
 OSLO = ZoneInfo("Europe/Oslo")
 WEEKDAYS = ["man", "tir", "ons", "tor", "fre", "lør", "søn"]
@@ -168,9 +168,9 @@ def render_children(children: list[Child]) -> str:
     return "\n".join(lines)
 
 
-def _summary_line(child: Child, m: MessageSummary) -> str:
+def _summary_line(own: OwnFamily, m: MessageSummary) -> str:
     marker = "●" if m.unread else "○"
-    sender = _inline(limit_recipients(m.sender, child))
+    sender = _inline(limit_recipients(m.sender, own))
     line = f"- {marker} {oslo_time(m.sent_at)} — **{_inline(m.subject)}** — {sender}"
     if m.needs_reply:
         line += " · needs reply"
@@ -179,7 +179,11 @@ def _summary_line(child: Child, m: MessageSummary) -> str:
     return f"{line} (message_id: {_code(m.id)}, thread_id: {_code(m.thread_id)})"
 
 
-def render_message_list(child: Child, page: Page[MessageSummary]) -> str:
+def render_message_list(
+    child: Child, page: Page[MessageSummary], own: OwnFamily | None = None
+) -> str:
+    """``own``: your family's names (all children and you); defaults to ``child`` alone."""
+    own = own or OwnFamily.of([child])
     if not page.items:
         if not page.next_cursor:
             return "No messages found."
@@ -189,7 +193,7 @@ def render_message_list(child: Child, page: Page[MessageSummary]) -> str:
         )
     lines = [f"## Messages for {_inline(child.first_name)}"]
     for m in page.items:
-        lines.append(_summary_line(child, m))
+        lines.append(_summary_line(own, m))
         preview = _preview(m.preview)
         if preview:
             lines.append(f"  {preview}")
@@ -201,9 +205,10 @@ def render_message_list(child: Child, page: Page[MessageSummary]) -> str:
     return "\n".join(lines)
 
 
-def render_message(child: Child, msg: MessageDetail) -> str:
+def render_message(child: Child, msg: MessageDetail, own: OwnFamily | None = None) -> str:
+    own = own or OwnFamily.of([child])
     s = msg.summary
-    sender = _inline(limit_recipients(s.sender, child))
+    sender = _inline(limit_recipients(s.sender, own))
     lines = [
         "_Opening this message marks it as read in the Skolemelding app._",
         "",
@@ -213,11 +218,11 @@ def render_message(child: Child, msg: MessageDetail) -> str:
     if msg.question:
         lines += ["", f"Question: {_inline(msg.question)}"]
     if msg.confirmed_by:
-        lines.append(f"Confirmed by: {_inline(limit_names(msg.confirmed_by, child))}")
+        lines.append(f"Confirmed by: {_inline(limit_names(msg.confirmed_by, own))}")
     for e in msg.entries:
         lines += [
             "",
-            f"### {_inline(limit_recipients(e.author, child))} — {oslo_time(e.sent_at)}",
+            f"### {_inline(limit_recipients(e.author, own))} — {oslo_time(e.sent_at)}",
             "",
             _quote(neutralise(html_to_text(e.body_html))),
         ]

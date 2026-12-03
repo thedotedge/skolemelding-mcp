@@ -73,10 +73,12 @@ flowchart LR
   2. ID-porten, to sign you in
   3. the public Google Play page of the app, only to look up the current app version (see [App version](#app-version)).
 - Other families' names are left out of recipient lists, with limits. The portal lists every participant of a message, so a class-wide message carries each child in the class with their guardians. In the sender, `From:` line and reply headings, Skolemelding MCP:
-  - names your own child's family
+  - names your own family: you and all your children, matched by full name as whole words
+  - names class groups, like a whole class's guardians
   - names one other family when it's the only one, since that's a conversation, not a mailing list
   - names up to three people listed without a family (usually staff), so a list of pupils alone can still show three names
-  - replaces the rest with a count ("+ 16 other families").
+  - replaces the rest with a count ("+ 16 other families")
+  - hides the whole list if it's malformed and can't be split safely.
 
   "Confirmed by" names only your own family and counts everyone else ("2 others").
 - Message text and attachments are passed on as they are, since that's what you asked to read. If a teacher writes names in a message or attaches a schedule for the whole class, those names reach your LLM provider when you open it.
