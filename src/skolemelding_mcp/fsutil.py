@@ -8,17 +8,15 @@ from pathlib import Path
 
 
 def ensure_private_dir(path: Path) -> None:
-    """Create ``path`` (and parents) and make it 0700 on POSIX systems."""
+    """0700 on POSIX."""
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     if sys.platform != "win32":
         path.chmod(0o700)
 
 
 def atomic_write_text(path: Path, data: str, *, mode: int = 0o600, fsync: bool = True) -> None:
-    """Replace ``path`` with ``data`` atomically (temp file in the same directory + rename).
-
-    The temp file gets ``mode`` before anything is written to it, so a secret is never
-    readable by others even briefly. The temp file is removed if anything fails.
+    """Atomic replace via a temp file. ``mode`` is set before writing, so a secret is never briefly
+    readable.
     """
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}-", suffix=".tmp")
     try:
@@ -39,7 +37,7 @@ def atomic_write_text(path: Path, data: str, *, mode: int = 0o600, fsync: bool =
 
 
 def _fsync_dir(directory: Path) -> None:
-    """Make the rename itself durable (POSIX). Best effort: not every filesystem allows it."""
+    """Fsync the directory so the rename is durable (POSIX, best effort)."""
     if sys.platform == "win32":
         return
     with contextlib.suppress(OSError):

@@ -69,19 +69,14 @@ def build_auth_request(http: PortalHttp, settings: Settings) -> AuthRequest:
 
 
 class StateMismatch(AuthError):
-    """The redirect is malformed or not for this login attempt (possibly forged)."""
+    """Malformed redirect, or not for this attempt (possibly forged)."""
 
 
 def parse_redirect(url: str, expected_state: str) -> str:
-    """Return the authorization code from the app redirect URL, verifying ``state`` first.
+    """The code from the app redirect, checking ``state`` first so forged links fail.
 
-    The URL must start with exactly ``com.cgi.oslomelding.foresatte://oauth?`` and carry
-    exactly one ``state`` and exactly one of ``code`` / ``error``; anything else (including
-    a matching ``state`` with neither) is a StateMismatch, which a waiting login ignores.
-    ``state`` is checked before ``code``/``error``, so a forged ``...://oauth?error=...``
-    link (which any web page can trigger) is rejected too.
-    ID-porten's ``error_description`` is never surfaced, and ``error`` only when it is a
-    recognised code.
+    Needs the exact redirect prefix, one ``state`` and one of ``code``/``error``, else
+    StateMismatch. Only recognised error codes are surfaced.
     """
     text = url.strip()
     if not text.startswith(REDIRECT_PREFIX):
@@ -111,7 +106,7 @@ def parse_redirect(url: str, expected_state: str) -> str:
 
 
 def exchange_code(http: PortalHttp, settings: Settings, req: AuthRequest, code: str) -> str:
-    """Exchange the authorization code at ID-porten (public client) for an access token."""
+    """Exchange the code for an access token (public client)."""
     if not req.token_endpoint:
         raise AuthError("The login request has no ID-porten token endpoint.")
     response = http.request(

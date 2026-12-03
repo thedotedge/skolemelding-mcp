@@ -1,9 +1,4 @@
-"""Open a URL in the user's default browser without leaking our stdio to the child.
-
-``webbrowser.open`` can spawn ``xdg-open``/a browser that inherits fd 1, which in MCP mode
-is the JSON-RPC channel. Here the opener gets /dev/null for stdin, stdout and stderr and
-runs in its own session.
-"""
+"""Open URLs without leaking our stdio to the opener: fd 1 is the MCP channel."""
 
 import os
 import subprocess
@@ -19,7 +14,6 @@ class _Quiet(TypedDict):
     stderr: int
 
 
-# Child processes never see our stdio: in MCP mode fd 1 is the JSON-RPC channel.
 QUIET: Final[_Quiet] = {
     "stdin": subprocess.DEVNULL,
     "stdout": subprocess.DEVNULL,
@@ -45,7 +39,7 @@ def open_url(
     popen: Popen = subprocess.Popen,
     startfile: Callable[[str], object] | None = None,
 ) -> bool:
-    """Open ``url`` in the default browser. True if the opener was launched."""
+    """True if the opener was launched."""
     plat = sys.platform if platform is None else platform
     try:
         if plat == "win32":
@@ -60,6 +54,6 @@ def open_url(
         proc = popen([tool, url], start_new_session=True, **QUIET)
     except OSError:
         return False
-    # Reap the short-lived opener so it doesn't linger as a zombie.
+    # Reap the opener.
     threading.Thread(target=proc.wait, daemon=True).start()
     return True

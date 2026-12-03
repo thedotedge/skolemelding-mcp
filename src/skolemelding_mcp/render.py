@@ -38,7 +38,7 @@ _BLOCK_TAGS = frozenset(
 
 
 def _collapse(s: str) -> str:
-    """Collapse every whitespace run to one space (keeps a leading/trailing space)."""
+    """Collapse whitespace runs (keeps a leading or trailing space)."""
     return re.sub(r"\s+", " ", s)
 
 
@@ -98,7 +98,7 @@ class _TextExtractor(HTMLParser):
 
 
 def _safe_href(href: str | None) -> str | None:
-    """The link target as plain text, only for http(s) and mailto; other schemes dropped."""
+    """Plain-text link target; only http(s) and mailto."""
     if not href:
         return None
     url = re.sub(r"[\x00-\x20\x7f]", "", href)
@@ -110,11 +110,7 @@ def _safe_href(href: str | None) -> str | None:
 
 
 def neutralise(text: str) -> str:
-    """Make third-party text inert as Markdown: no images, links or raw HTML can form.
-
-    Backslashes are escaped first so an existing ``\\`` can't cancel the escapes below;
-    every ``[`` (needed by links and ``![`` images) and ``<`` (raw HTML, autolinks) is escaped.
-    """
+    """Make third-party text inert Markdown: escape backslashes first, then every [ and <."""
     return text.replace("\\", "\\\\").replace("[", "\\[").replace("<", "\\<")
 
 
@@ -128,7 +124,7 @@ def html_to_text(html: str) -> str:
 
 
 def _inline(s: str) -> str:
-    """Make a field safe for single-line Markdown interpolation."""
+    """Safe for single-line Markdown."""
     s = neutralise(_ident(s))
     return s.replace("*", "\\*").replace("_", "\\_")
 
@@ -139,7 +135,7 @@ def _ident(s: str) -> str:
 
 
 def _code(s: str) -> str:
-    """Inline code span; an empty value renders as "-" (an empty span is invalid Markdown)."""
+    """An empty value renders as "-" (an empty code span is invalid)."""
     ident = _ident(s)
     return f"`{ident}`" if ident else "-"
 
@@ -182,7 +178,7 @@ def _summary_line(own: OwnFamily, m: MessageSummary) -> str:
 def render_message_list(
     child: Child, page: Page[MessageSummary], own: OwnFamily | None = None
 ) -> str:
-    """``own``: your family's names (all children and you); defaults to ``child`` alone."""
+    """``own``: all your family's names; defaults to ``child`` alone."""
     own = own or OwnFamily.of([child])
     if not page.items:
         if not page.next_cursor:

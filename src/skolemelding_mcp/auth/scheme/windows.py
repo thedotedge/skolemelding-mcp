@@ -12,8 +12,6 @@ class _Key(Protocol):
 
 
 class WinReg(Protocol):
-    """The subset of the ``winreg`` module used here."""
-
     HKEY_CURRENT_USER: int
     KEY_WRITE: int
     REG_SZ: int

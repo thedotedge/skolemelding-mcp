@@ -36,7 +36,7 @@ class Clock:
 
 
 class FakePortal:
-    """Models the live /token behaviour: refresh tokens rotate and old ones are rejected."""
+    """Live /token behaviour: refresh tokens rotate and old ones are rejected."""
 
     def __init__(self, current_refresh: str = "R1") -> None:
         self.current_refresh: str | None = current_refresh
@@ -215,21 +215,20 @@ def test_call_passes_params_and_json(settings: Settings, router: respx.MockRoute
 
 
 def test_concurrent_refresh_uses_latest_token(settings: Settings, router: respx.MockRouter) -> None:
-    """Review Focus 1: another process rotated the refresh token while A held R1 in memory."""
+    """Another process rotated the refresh token while A held R1 in memory."""
     portal = FakePortal("R1")
     portal.mount(router)
     clock = Clock()
     with PortalHttp(settings) as http:
-        # Process A: signed in with R1, takes its first access token (rotates R1 -> R2).
+        # A signs in with R1 and refreshes: R1 -> R2.
         store_a = _signed_in_store(settings, "R1")
         session_a = Session(http, settings, store_a, clock=clock)
         assert session_a.bearer() == "A2"
-        # Process B (e.g. the CLI) has its own store object on the same backing file and
-        # refreshes: R2 -> R3. A's last-seen token R2 is now dead on the server.
+        # B (e.g. the CLI), same backing file, refreshes: R2 -> R3. A's R2 is now dead.
         session_b = Session(http, settings, open_store(settings), clock=clock)
         assert session_b.bearer() == "A3"
         assert portal.current_refresh == "R3"
-        # A's access token ages out; A must re-read the store under the lock and use R3.
+        # A's access token expires: it must re-read the store under the lock and use R3.
         clock.now += 26 * 60
         assert session_a.bearer() == "A4"
     assert [b["refresh_token"] for b in portal.refresh_bodies] == [["R1"], ["R2"], ["R3"]]
@@ -241,7 +240,7 @@ def test_concurrent_refresh_external_write(settings: Settings, router: respx.Moc
     portal = FakePortal("R1")
     portal.mount(router)
     store = _signed_in_store(settings, "R1")
-    # "Another process" rotated R1 -> R2 on the server and saved R2 before A ever refreshes.
+    # Another process rotated R1 -> R2 and saved R2 before A ever refreshes.
     portal.current_refresh = "R2"
     portal.issued = 2
     _signed_in_store(settings, "R2")
@@ -494,7 +493,7 @@ def _reject_first_token_call(router: respx.MockRouter, portal: FakePortal) -> No
 
 
 def test_app_version_rejected(settings: Settings, router: respx.MockRouter) -> None:
-    """Review Focus 3: a version-rejecting token endpoint raises AppVersionRejected."""
+    """A version-rejecting token endpoint raises AppVersionRejected."""
     FakePortal("R1").mount(router)
     router.post(f"{BASE}/token").mock(return_value=VERSION_ERROR)
     play = _play(router, "6.0.7")  # Google Play has nothing newer
@@ -822,8 +821,8 @@ def test_startup_discovery_and_refresh_rescue_do_not_deadlock(
             nonlocal calls
             calls += 1
             if calls == 1:
-                # The refresh holds the session and the auth lock: start discovery now, let it
-                # reach the session, then reject the version so the refresh has to rescue.
+                # The refresh holds the session and auth lock: start discovery, let it reach
+                # the session, then reject the version so the refresh must rescue.
                 threading.Thread(target=discover, name="discovery").start()
                 time.sleep(0.3)
                 return VERSION_ERROR

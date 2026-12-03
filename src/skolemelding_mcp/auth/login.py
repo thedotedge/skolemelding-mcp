@@ -1,7 +1,6 @@
-"""Browser login orchestration: OS link handler + local relay, with a paste fallback.
+"""Browser sign-in: OS link handler and local relay, with a paste fallback.
 
-stdout is reserved for MCP traffic, so every user-facing line goes to stderr, and
-``BackgroundLogin`` (the MCP ``login`` tool) never reads stdin or writes stdout at all.
+User-facing output goes to stderr only: stdout is the MCP channel.
 """
 
 import getpass
@@ -55,7 +54,7 @@ Register = Callable[[Settings], bool]
 
 
 def _stderr_prompt(text: str) -> str:
-    """Read the pasted redirect without echoing it (it carries a sign-in code)."""
+    """No echo: the URL carries a sign-in code."""
     if sys.stdin.isatty():
         return getpass.getpass(text, stream=sys.stderr)
     print(text, end="", file=sys.stderr, flush=True)
@@ -83,10 +82,8 @@ def _finish(session: Session, settings: Settings, req: AuthRequest, code: str) -
 
 
 def _wait_for_code(relay: RelayLike, req: AuthRequest, timeout: float) -> str | None:
-    """Wait for a redirect for ``req``; ignore forged or foreign ones until the deadline.
-
-    Returns the code, or None on timeout/close. A genuine ID-porten error (right ``state``)
-    raises AuthError.
+    """The code, or None on timeout or close. Forged and foreign redirects are ignored; an ID-porten
+    error for this ``state`` raises AuthError.
     """
     deadline = time.monotonic() + timeout
     while (remaining := deadline - time.monotonic()) > 0:
@@ -111,7 +108,7 @@ def login_interactive(
     relay_factory: RelayFactory = Relay,
     out: TextIO | None = None,
 ) -> PortalTokens:
-    """Terminal login. Waits for the OS handler's relay, then falls back to pasting the URL."""
+    """Terminal sign-in: wait for the relay, then fall back to pasting."""
     err = sys.stderr if out is None else out
     registered = _try_register(register, settings)
     req = build_auth_request(session.http, settings)
@@ -150,7 +147,7 @@ def login_interactive(
 
 
 class BackgroundLogin:
-    """Non-blocking login for the MCP ``login`` tool. Thread-safe; never touches stdin/stdout."""
+    """Non-blocking sign-in for the MCP ``login`` tool. Never touches stdin or stdout."""
 
     def __init__(
         self,
@@ -180,10 +177,8 @@ class BackgroundLogin:
             return self._error
 
     def _claim(self, req: AuthRequest) -> bool:
-        """Take ownership of ``req`` so its code is exchanged exactly once.
-
-        False if ``req`` was already claimed or replaced, or its deadline has passed (then it
-        is dropped: the ID-porten code would have expired too).
+        """Claim ``req`` for its single code exchange. False if claimed, replaced or expired (then
+        dropped).
         """
         with self._lock:
             if self._pending is not req:
@@ -196,7 +191,7 @@ class BackgroundLogin:
         return live
 
     def _complete(self, req: AuthRequest, code: str) -> str | None:
-        """Exchange and finish; returns an error message or None on success."""
+        """An error message, or None on success."""
         try:
             _finish(self._session, self._settings, req, code)
         except KNOWN_ERRORS as exc:
@@ -210,7 +205,7 @@ class BackgroundLogin:
         return None
 
     def _abandon(self, req: AuthRequest, error: str | None = None) -> None:
-        """Drop ``req`` if it is still the pending attempt (a superseded one changes nothing)."""
+        """Drop ``req`` if it is still pending."""
         with self._lock:
             if self._pending is not req:
                 return
@@ -305,8 +300,9 @@ class BackgroundLogin:
         return "\n".join(lines)
 
     def state(self) -> LoginState:
-        """Valid stored credentials win over a pending attempt: another process (the CLI)
-        may have finished signing in. A pending attempt past its deadline is stale."""
+        """Stored credentials win over a pending attempt (the CLI may have signed in). A pending
+        attempt past its deadline is stale.
+        """
         with self._lock:
             pending = self._pending is not None and time.monotonic() < self._deadline
         try:

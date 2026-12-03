@@ -22,7 +22,6 @@ def _fold(text: str) -> str:
 
 
 def first_word(full_name: str) -> str:
-    """The first whitespace-separated word of ``full_name``, or "" if it has none."""
     words = full_name.split()
     return words[0] if words else ""
 

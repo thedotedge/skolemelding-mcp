@@ -1,7 +1,7 @@
-"""Portal (skoleplattform) token endpoints: app-token exchange, login, refresh, device, logout.
+"""Portal token endpoints.
 
-Nothing here logs or puts into exception messages any token, code or response field. Only
-HTTP status codes and *recognised* OAuth error codes (mapped to fixed messages) are surfaced.
+Never log or raise with tokens, codes or response fields: only HTTP status and recognised OAuth
+error codes.
 """
 
 from dataclasses import dataclass
@@ -16,7 +16,6 @@ from skolemelding_mcp.jsonutil import as_str, json_object
 DEFAULT_EXPIRES_IN: Final = 1800
 DEVICE_OS_VERSION: Final = "android|34"
 _REJECTED_REFRESH: Final = frozenset({"invalid_refresh_token", "invalid_grant"})
-# Recognised OAuth error codes -> fixed text. Anything else shows only the HTTP status.
 OAUTH_ERRORS: Final[dict[str, str]] = {
     "invalid_grant": "the sign-in was rejected or has expired (invalid_grant)",
     "invalid_refresh_token": "the session is no longer valid (invalid_refresh_token)",
@@ -30,7 +29,7 @@ OAUTH_ERRORS: Final[dict[str, str]] = {
 
 
 def oauth_error(status: int, code: str, *, service: str = "Sign-in") -> str:
-    """A fixed message for a recognised OAuth error code; otherwise only the HTTP status."""
+    """Fixed text for a known OAuth error code, else just the HTTP status."""
     known = OAUTH_ERRORS.get(code)
     if known is None:
         return f"{service} failed (HTTP {status})."
@@ -94,7 +93,7 @@ def _post_token(
     refreshing: bool,
     known_user: str | None = None,
 ) -> PortalTokens:
-    """POST /token. ``known_user`` (refresh only) stands in when the response omits userName."""
+    """``known_user`` (refresh only) fills in a missing userName."""
     response = http.request("POST", "/token", form=form)
     if response.status_code != 200:
         raise _token_error(response, settings, refreshing=refreshing)
@@ -154,7 +153,7 @@ def portal_refresh(
 
 
 def register_device(http: PortalHttp, settings: Settings, bearer: str) -> None:
-    """Register OS/app version for this login. Required before the first refresh works."""
+    """Required before the first refresh works."""
     response = http.request(
         "POST",
         "/api/deviceinfo/save",
@@ -174,7 +173,7 @@ def portal_logout(http: PortalHttp, bearer: str) -> None:
 def app_update_needed(
     http: PortalHttp, settings: Settings, bearer: str, *, version: str | None = None
 ) -> bool:
-    """Whether the portal calls ``version`` (default: the current app version) outdated."""
+    """Whether the portal calls ``version`` (default: current) outdated."""
     response = http.request(
         "GET",
         "/api/myprofile/AppUpdateNeeded",

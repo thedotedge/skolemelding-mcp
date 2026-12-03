@@ -1,8 +1,7 @@
-"""Command line entry point: ``skolemelding-mcp [command]``.
+"""CLI entry point.
 
-With no command it serves MCP over stdio (stdout carries protocol traffic only). The other
-commands are ordinary CLI tools whose results go to stdout; ``login`` prompts on stderr.
-``handle-redirect`` is hidden: the OS link handler runs it with the ID-porten redirect URL.
+Without a command it serves MCP over stdio (stdout is protocol only). ``handle-redirect`` is hidden:
+the OS link handler calls it.
 """
 
 import argparse
@@ -46,14 +45,13 @@ def _names(children: list[Child]) -> str:
 
 
 def _error_text(exc: BaseException) -> str:
-    """A one-line, secret-free description of a known error."""
+    """One secret-free line for a known error."""
     if isinstance(exc, KeyboardInterrupt):
         return "cancelled"
     return describe_error(exc) or type(exc).__name__
 
 
 def _fail(exc: BaseException, *, to_stdout: bool = False) -> int:
-    """Print a friendly message for a known error and return 1."""
     print(_error_text(exc), file=sys.stdout if to_stdout else sys.stderr)
     return 1
 
@@ -63,7 +61,7 @@ _KNOWN = (*KNOWN_ERRORS, KeyboardInterrupt)
 
 
 def _display_name(api: SkolemeldingApi) -> str | None:
-    """The parent's display name, best effort. Never the portal userName (a national ID)."""
+    """Best effort. Never the portal userName (a national ID)."""
     try:
         return api.parent_name()
     except KNOWN_ERRORS as exc:
@@ -156,8 +154,7 @@ def _discovered_line(found: str, was: str) -> str:
 
 
 def _refreshed(session: Session, settings: Settings) -> str:
-    """Force a refresh. If the portal rejected the app version, the session has already
-    adopted a newer one from Google Play and retried: report that."""
+    """Force a refresh; report a version adopted from Google Play on the way."""
     before = settings.app_version
     session.refresh()
     if settings.app_version != before:
@@ -173,8 +170,7 @@ def _version_accepted(session: Session, settings: Settings) -> bool:
 
 
 def _check_app_version(session: Session, settings: Settings) -> None:
-    """Print the app version check. A version the portal calls outdated is only a warning;
-    a newer version found on Google Play is adopted and checked again."""
+    """An outdated version is only a warning; a newer Play version is adopted and checked again."""
     version = settings.app_version
     if _version_accepted(session, settings):
         return

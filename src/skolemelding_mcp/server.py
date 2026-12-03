@@ -80,7 +80,7 @@ class LoginLike(Protocol):
 
 
 def _guarded[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
-    """Turn domain and transport errors into tool errors that never leak secrets."""
+    """Map errors to tool errors that never leak secrets."""
 
     @functools.wraps(fn)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
@@ -100,7 +100,7 @@ def _guarded[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
 
 
 class _Runtime:
-    """Lazily builds the portal stack so construction never touches the keychain or network."""
+    """Built lazily: construction never touches the keychain or network."""
 
     def __init__(
         self,
@@ -139,7 +139,6 @@ class _Runtime:
             return self._login
 
     def save_warning(self) -> str | None:
-        """The session's unsaved-rotation warning, if a session has been built."""
         with self._lock:
             return self._session.save_warning if self._session is not None else None
 
@@ -149,10 +148,10 @@ class _Runtime:
 
 
 def _own(api: ApiLike) -> OwnFamily:
-    """Your family's names, so siblings and your own confirmations aren't counted as others."""
+    """Siblings and you count as own."""
     try:
         parent = api.parent_name()
-    except Exception:  # best-effort: without it your own confirmations show as a count
+    except Exception:  # best effort
         parent = None
     return OwnFamily.of(api.children(), parent)
 
@@ -179,10 +178,8 @@ def _start_discovery(
     discoverer: Callable[[Session, Settings], object],
     rescuer: Callable[[PortalHttp, Settings], object],
 ) -> None:
-    """Check for a newer app version in a daemon thread: never blocks tools, never prints.
-
-    A version the portal rejects outright (no session to ask AppUpdateNeeded with) is
-    rescued from Google Play directly; the session's own refresh retries with it later.
+    """Background version check: never blocks or prints. Rescues a rejected version from Google Play
+    directly.
     """
 
     def run() -> None:

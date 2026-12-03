@@ -15,10 +15,8 @@ _QUOTED: Final = str.maketrans({'"': '\\"', "`": "\\`", "$": "\\$", "\\": "\\\\"
 
 
 def exec_arg(arg: str) -> str:
-    """Quote one Exec argument per the Desktop Entry spec.
-
-    The quoting rule (backslash before ``"`` `` ` `` ``$`` ``\\``) comes first, then the
-    string-value escape doubles every backslash, and ``%`` becomes ``%%``.
+    """Quote one Exec argument per the Desktop Entry spec: quoting rule, then string escaping, then
+    ``%`` doubled.
     """
     quoted = f'"{arg.translate(_QUOTED)}"'
     return quoted.replace("\\", "\\\\").replace("%", "%%")
@@ -41,7 +39,7 @@ def desktop_entry(scheme: str, python: str) -> str:
 
 
 def _safe_interpreter(python: str) -> bool:
-    """An absolute POSIX path without control characters (they could break the Exec line)."""
+    """Absolute and free of control characters, which would break the Exec line."""
     return python.startswith("/") and not any(ord(c) < 0x20 or ord(c) == 0x7F for c in python)
 
 

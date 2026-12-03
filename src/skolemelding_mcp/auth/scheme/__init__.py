@@ -1,9 +1,7 @@
-"""Register this program as the OS handler for the ID-porten redirect link scheme.
+"""Register as the OS handler for the ID-porten redirect scheme.
 
-The handler command is ``<python> -m skolemelding_mcp handle-redirect <url>``. It is
-(re)written on every login so it always points at the current interpreter: ``uvx``
-environments move between versions. Registration never raises; ``False`` means the caller
-falls back to asking the user to paste the redirect URL.
+Rewritten on every sign-in so it points at the current interpreter. Never raises: False means the
+user pastes the URL instead.
 """
 
 import logging
@@ -26,7 +24,7 @@ _RUN_TIMEOUT_SECONDS: Final = 60
 
 
 def run(args: Sequence[str]) -> int:
-    """Run a command quietly and return its exit code. Raises OSError if it is missing."""
+    """Run quietly; return the exit code. OSError if the command is missing."""
     try:
         return subprocess.run(
             list(args), timeout=_RUN_TIMEOUT_SECONDS, check=False, **QUIET
@@ -48,7 +46,7 @@ def ensure_registered(
     winreg: object | None = None,
     python: str | None = None,
 ) -> bool:
-    """Register (or refresh) the link handler. True if the OS should now route the redirect."""
+    """True if the OS should now route the redirect here."""
     plat = sys.platform if platform is None else platform
     exe = sys.executable if python is None else python
     home_dir = Path.home() if home is None else home

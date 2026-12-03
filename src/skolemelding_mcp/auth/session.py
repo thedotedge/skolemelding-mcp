@@ -1,9 +1,7 @@
-"""Authenticated session: in-memory access token, cross-process safe refresh-token rotation.
+"""Authenticated session with cross-process refresh-token rotation.
 
-The portal rotates the refresh token on every refresh and rejects the old one at once. Every
-refresh therefore runs under the store's file lock and uses the token *currently in the store*
-(another process, e.g. the CLI next to the running server, may have rotated it), then saves the
-new one before releasing the lock. The access token lives in memory only.
+The portal rejects a refresh token once used, so every refresh runs under the store's file lock with
+the currently stored token and saves the new one before releasing it. Access tokens stay in memory.
 """
 
 import logging
@@ -41,7 +39,7 @@ from skolemelding_mcp.http import PortalHttp
 logger = logging.getLogger("skolemelding_mcp.auth")
 
 REFRESH_MARGIN_SECONDS: Final = 300  # refresh at expires_in - 5 min (25 min for 1800 s)
-# How often the stored sign-in generation is re-read (one keychain read) before reusing state.
+# Re-read the stored sign-in at most this often (one keychain read).
 GENERATION_CHECK_SECONDS: Final = 5.0
 SAVE_BACKOFF_SECONDS: Final = (0.1, 0.3)  # waits between the 3 attempts to save a rotation
 UNSAVED_SESSION: Final = (
@@ -54,7 +52,7 @@ LOGIN_NOT_SAVED: Final = (
 )
 LOCK_TIMEOUT_SECONDS: Final = 30.0
 
-# Called when /token rejects the app version: adopts a newer one (returned) or returns None.
+# Adopts a newer app version after /token rejects ours; returns it or None.
 VersionRescue = Callable[[PortalHttp, Settings], str | None]
 
 
@@ -97,12 +95,11 @@ class Session:
         self._rejected_refresh: str | None = None  # the refresh token the portal rejected
         self._generation: str | None = None  # the stored sign-in our access token belongs to
         self._generation_checked: float | None = None  # clock time of the last store check
-        # A rotated refresh token the store refused to save. The old one is already dead, so
-        # this process keeps using the new one from memory until a save succeeds.
+        # A rotation the store refused to save. The old token is dead: keep using this.
         self._unsaved: Credentials | None = None
         self._save_warning: str | None = None
-        # The stored sign-in a failed re-login was meant to replace: never adopted again here.
-        # (Wrapped, since a sign-in stored by an older release has no generation: None.)
+        # The sign-in a failed re-login meant to replace; never re-adopted.
+        # Wrapped because sign-ins stored by older releases have no generation.
         self._superseded: tuple[str | None] | None = None
 
     @property
@@ -124,10 +121,7 @@ class Session:
 
     @property
     def expired(self) -> bool:
-        """True while the store still holds the refresh token the portal rejected (or none).
-
-        A sign-in from another process (e.g. the CLI) stores a new token and clears this.
-        """
+        """True while the store still holds the rejected token, or none."""
         rejected = self._rejected_refresh
         if rejected is None:
             return False
@@ -158,7 +152,7 @@ class Session:
         self._rejected_refresh = None
 
     def _try_save(self, creds: Credentials) -> bool:
-        """Save with a few retries; False (logged) if every attempt failed."""
+        """False (logged) if every attempt failed."""
         for attempt in range(len(SAVE_BACKOFF_SECONDS) + 1):
             try:
                 self._store.save(creds)
@@ -172,7 +166,7 @@ class Session:
         return False  # pragma: no cover - the loop always returns
 
     def _save_rotated(self, creds: Credentials) -> None:
-        """Save with a few retries. On failure keep ``creds`` in memory and warn."""
+        """On failure keep ``creds`` in memory and warn."""
         if self._try_save(creds):
             self._unsaved = None
             self._save_warning = None
@@ -182,13 +176,12 @@ class Session:
             self._save_warning = UNSAVED_SESSION
 
     def _persist(self, creds: Credentials, tokens: PortalTokens, sent: str) -> None:
-        """Save the rotated refresh token and adopt the new access token. Caller holds the
-        file lock: the old refresh token is already dead, so this must happen first."""
+        """Caller holds the file lock. The old token is already dead, so save first."""
         self._save_rotated(_rotated(creds, tokens))
         self._adopt(creds.generation, tokens, sent)
 
     def _adopt(self, generation: str | None, tokens: PortalTokens, sent: str) -> None:
-        """Use ``tokens`` (from a /token call that sent app version ``sent``)."""
+        """``sent``: the app version that /token call carried."""
         self._set(tokens)
         self._generation = generation
         self._generation_checked = self._clock()
@@ -203,12 +196,8 @@ class Session:
         )
 
     def _check_generation(self, *, force: bool = False) -> str | None:
-        """Caller holds ``self._mutex``. Re-read the stored sign-in at most every few seconds
-        (every time with ``force``).
-
-        Signed out (here or in another process): drop the access token, raise NotSignedIn. A
-        different generation (another process signed in again): drop the access token, so the
-        next bearer comes from the newly stored sign-in.
+        """Caller holds ``_mutex``. Re-read the stored sign-in (throttled unless ``force``) and drop
+        the access token if it changed; raise NotSignedIn if signed out.
         """
         now = self._clock()
         last = self._generation_checked
@@ -243,9 +232,8 @@ class Session:
             lock.release()
 
     def _rescued_version(self, was: str) -> str | None:
-        """After an AppVersionRejected for ``was``: a newer app version to retry with, or None.
-
-        Callers must not hold the auth lock: this may read Google Play.
+        """A newer app version to retry with after ``was`` was rejected, or None. Caller must not
+        hold the auth lock: this reads Google Play.
         """
         found = self._version_rescue(self._http, self._settings)
         current = self._settings.app_version
@@ -274,7 +262,7 @@ class Session:
         return creds, creds.refresh_token, creds.user_name
 
     def _refresh_with_store(self) -> str:
-        """One refresh under the auth lock with the store's current refresh token."""
+        """One refresh under the auth lock, using the stored token."""
         with self._file_lock():
             creds, refresh_token, user_name = self._signed_in_creds()
             sent = self._settings.app_version
@@ -290,11 +278,8 @@ class Session:
             return tokens.access_token
 
     def _refresh_locked(self) -> str:
-        """Refresh using the store's current refresh token. Caller holds ``self._mutex``.
-
-        If the portal rejects the app version, the auth lock is released while Google Play is
-        read, then taken again and the credentials reloaded (another process may have
-        rotated the refresh token meanwhile) before the single retry.
+        """Caller holds ``_mutex``. On a version rejection, release the auth lock to read Google
+        Play, then reload credentials and retry once.
         """
         was = self._settings.app_version
         try:
@@ -310,7 +295,7 @@ class Session:
             raise
 
     def _refresh(self, stale: str | None) -> str:
-        """Force a refresh unless another thread already replaced ``stale`` with a fresh token."""
+        """Refresh unless another thread already replaced ``stale``."""
         with self._mutex:
             if self._access_token is not None and self._access_token != stale and self._fresh():
                 return self._access_token
@@ -319,12 +304,7 @@ class Session:
     # -- public API --------------------------------------------------------------------------
 
     def current_generation(self) -> str | None:
-        """The stored sign-in generation, read from the store on every call (one keychain or
-        file read), and adopted at once when it changed.
-
-        Raises NotSignedIn when no one is signed in, so callers never serve cached data from a
-        sign-in that has ended. Callers keying caches on this clear them when it changes.
-        """
+        """The stored sign-in generation (one store read). Raises NotSignedIn when signed out."""
         with self._mutex:
             return self._check_generation(force=True)
 
@@ -336,7 +316,7 @@ class Session:
             return self._refresh_locked()
 
     def refresh(self) -> str:
-        """Force a refresh now (under the cross-process lock) and return the new access token."""
+        """Force a refresh under the cross-process lock."""
         with self._mutex:
             return self._refresh_locked()
 
@@ -350,7 +330,7 @@ class Session:
         form: Mapping[str, str] | None = None,
     ) -> httpx.Response:
         token = self.bearer()
-        # Data calls never confirm a candidate app version: most of them do not carry it.
+        # Data calls don't confirm a candidate version: most don't carry it.
         response = self._http.request(
             method, path, bearer=token, params=params, json=json, form=form
         )
@@ -385,8 +365,9 @@ class Session:
             return tokens
 
     def _abandon_login(self, previous: Credentials) -> None:
-        """Caller holds the auth lock. A new sign-in could not be saved: sign out here, never
-        fall back to the sign-in it was meant to replace, and try to remove that one too."""
+        """Caller holds the auth lock. The new sign-in couldn't be saved: sign out here, and remove
+        the one it replaced too.
+        """
         self._forget()
         if previous.signed_in:
             self._superseded = (previous.generation,)
@@ -415,8 +396,7 @@ class Session:
             except LoginNotSaved:
                 raise
             except AuthError:
-                # The ID-porten token may be single-use; a fresh sign-in will use the new
-                # version.
+                # The ID-porten token may be single-use: the next sign-in uses the new version.
                 raise AuthError(
                     f"The app version was updated to {found}, but this sign-in could not be "
                     "reused. Sign in again: call the login tool, or run `uvx skolemelding-mcp "
@@ -424,7 +404,7 @@ class Session:
                 ) from None
 
     def _logout_token(self) -> str | None:
-        """Best effort: an access token to end the portal session with, or None."""
+        """Best effort: a token to end the portal session with."""
         try:
             creds = self._store.load()
             if creds is None or not creds.signed_in:
@@ -449,8 +429,9 @@ class Session:
             )
 
     def logout(self) -> None:
-        """Sign out: try to end the portal session, then always clear the stored credentials
-        and everything held in memory. Only a failure to clear the store itself raises."""
+        """End the portal session (best effort), then always clear stored and in-memory state.
+        Raises only if clearing the store fails.
+        """
         with self._mutex:
             try:
                 token = self._logout_token()
@@ -463,7 +444,7 @@ class Session:
                 self._forget()
 
     def _forget(self) -> None:
-        """Caller holds ``self._mutex``. Drop all in-memory sign-in state."""
+        """Caller holds ``_mutex``."""
         self._drop()
         self._generation = None
         self._generation_checked = None

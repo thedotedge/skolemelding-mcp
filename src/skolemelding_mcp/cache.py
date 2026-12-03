@@ -1,10 +1,6 @@
-"""Tiny thread-safe in-memory TTL cache with per-key single-flight.
+"""Thread-safe in-memory TTL cache with per-key single-flight.
 
-Expired entries are swept on every write, and a key's lock is dropped once no thread is
-fetching or waiting for that key, so neither dict grows without bound.
-
-``clear()`` starts a new epoch: a fetch that began before it (e.g. under a sign-in that has
-since ended) still returns its result to its caller, but the result is not stored.
+``clear()`` starts a new epoch: fetches already running return their result but don't store it.
 """
 
 import threading
@@ -34,18 +30,18 @@ class TtlCache:
             return len(self._items)
 
     def clear(self) -> None:
-        """Drop every stored entry; fetches in flight will not store their result."""
+        """Drop all entries; fetches in flight won't store theirs."""
         with self._lock:
             self._items.clear()
             self._epoch += 1
 
     def pending_keys(self) -> int:
-        """How many keys currently have a fetch in flight (or threads waiting on one)."""
+        """Keys with a fetch in flight or waiters."""
         with self._lock:
             return len(self._key_locks)
 
     def _lookup(self, key: Hashable) -> tuple[bool, object]:
-        """Caller holds ``self._lock``. Drops the entry if it has expired."""
+        """Caller holds ``_lock``. Drops the entry if it has expired."""
         hit = self._items.get(key)
         if hit is None:
             return False, None
@@ -55,7 +51,7 @@ class TtlCache:
         return False, None
 
     def _sweep(self, now: float) -> None:
-        """Caller holds ``self._lock``. Remove every expired entry."""
+        """Caller holds ``_lock``."""
         expired = [k for k, (at, _) in self._items.items() if now - at >= self._ttl]
         for k in expired:
             del self._items[k]

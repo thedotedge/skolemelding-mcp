@@ -1,13 +1,8 @@
-"""Local relay: hands the OS link-handler's redirect URL to the waiting login process.
+"""Hand the OS link handler's redirect to the waiting sign-in over localhost.
 
-The waiting login binds 127.0.0.1 on a random port and writes ``config_dir/relay.json``
-(``{"port", "nonce"}``, mode 0600). The handler process (``skolemelding-mcp handle-redirect``)
-reads it, connects and sends one line ``<nonce> <url>\\n``. Connections with a wrong nonce or
-malformed input are dropped and the relay keeps waiting.
-
-A connection gets 2 s in total to deliver its line (never past ``wait``'s own deadline), and
-one with a wrong nonce is dropped as soon as the nonce has arrived, so a local process can't
-stall the sign-in. Writing and removing ``relay.json`` happen under ``relay.json.lock``.
+The waiting process listens on 127.0.0.1 and writes its port and a nonce to ``relay.json`` (0600).
+The handler sends one ``<nonce> <url>`` line. Bad nonces and malformed input are dropped, and each
+connection gets 2 s, so a local process can't stall the sign-in.
 """
 
 import contextlib
@@ -78,8 +73,7 @@ class Relay:
         self._remove_file()
 
     def _remove_file(self) -> None:
-        # Only remove our own file: a newer login may have replaced it. The lock keeps a newer
-        # login from writing its file between our check and the unlink.
+        # Only remove our own file; the lock stops a newer one landing in between.
         try:
             with self._file_lock.acquire(timeout=_LOCK_TIMEOUT_SECONDS):
                 if read_json_object(self._path).get("nonce") == self._nonce:
@@ -89,11 +83,11 @@ class Relay:
             pass
 
     def close(self) -> None:
-        """Make a pending or future ``wait`` return ``None`` promptly. Thread-safe."""
+        """Make ``wait`` return None promptly. Thread-safe."""
         self._closed.set()
 
     def wait(self, timeout: float) -> str | None:
-        """Return the forwarded redirect URL, or ``None`` on timeout or ``close()``."""
+        """The redirect URL, or None on timeout or ``close()``."""
         sock = self._sock
         if sock is None:
             raise RuntimeError("Relay.wait() called outside the context manager")
@@ -112,7 +106,7 @@ class Relay:
         return None
 
     def _read(self, conn: socket.socket, deadline: float) -> str | None:
-        """Read one ``<nonce> <url>\\n`` line before ``deadline`` (total, not per recv)."""
+        """Read one line before ``deadline`` (total, not per recv)."""
         prefix = self._nonce.encode() + b" "
         buf = b""
         checked = False
@@ -145,7 +139,7 @@ class Relay:
 
 
 def forward(url: str, config_dir: Path) -> None:
-    """Send ``url`` to the login waiting in another process. Raises RelayError if none is."""
+    """Raises RelayError if no sign-in is waiting."""
     info = read_json_object(config_dir / RELAY_FILE)  # {} when missing or unreadable
     port = info.get("port")
     nonce = info.get("nonce")

@@ -1,10 +1,7 @@
 """Keep other families' names out of tool output.
 
-The portal's ``From`` field lists every participant of a message. For a class-wide message
-that is each child in the class with their guardians, e.g.
-``Ola Hansen (Per Hansen (F), Liv Hansen (F)), Nils Berg (Eva Berg (F))``. Those families
-never chose to have their names sent to anyone's AI provider, so only staff, your own
-family, class groups and a single conversation partner are named; the rest become a count.
+A class-wide message lists every child and guardian in ``From``. Only staff, your own family, class
+groups and a single conversation partner are named; the rest are counted.
 """
 
 import re
@@ -22,10 +19,8 @@ HIDDEN_LIST = "recipient list hidden"
 
 
 class OwnFamily:
-    """Full names of the signed-in parent and all their children.
-
-    Only names of two or more words count: a first name alone (a fallback when the
-    full name couldn't be looked up) would match strangers.
+    """Full names of the parent and their children. Single-word names are ignored: a first name
+    alone would match strangers.
     """
 
     def __init__(self, names: Iterable[str | None]) -> None:
@@ -45,7 +40,7 @@ class OwnFamily:
 
 
 def split_parties(text: str) -> list[str]:
-    """Split on commas outside parentheses: one entry per person or family."""
+    """Split on top-level commas."""
     parties: list[str] = []
     depth = 0
     current: list[str] = []
@@ -77,7 +72,7 @@ def _plural(n: int, one: str, many: str) -> str:
 
 
 def limit_recipients(text: str, own: OwnFamily) -> str:
-    """``text`` with other families' names replaced by a count when there are several."""
+    """Replace other families with a count when there are several."""
     if text.count("(") != text.count(")") and "," in text:
         # Can't tell where one party ends, so nothing can be named safely.
         return HIDDEN_LIST
@@ -112,7 +107,7 @@ def limit_recipients(text: str, own: OwnFamily) -> str:
 
 
 def limit_names(names: Iterable[str], own: OwnFamily) -> str:
-    """Names of people who confirmed a message: your own family named, the rest counted."""
+    """Own family named, the rest counted."""
     kept: list[str] = []
     hidden = 0
     for n in names:

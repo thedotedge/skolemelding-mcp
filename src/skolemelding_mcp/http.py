@@ -1,16 +1,9 @@
-"""Allowlisted HTTP client: the single chokepoint for every network call.
+"""Allowlisted HTTP client: the single chokepoint for network calls.
 
-Read-only forever: anything not on ALLOWLIST raises ForbiddenRequest before sending. The
-allowlist is checked twice: on the requested path, and on the final URL httpx built (scheme,
-host, port, user info and the normalised path), so URL normalisation can't widen it. The
-Bearer token only ever goes to the configured portal origin.
-
-Responses are streamed with a byte cap per kind of endpoint and an overall deadline, so a
-misbehaving server can't exhaust memory or hold a tool call forever.
-
-httpx honours the standard proxy environment variables (``HTTPS_PROXY``, ``ALL_PROXY``,
-``NO_PROXY``) and ``SSL_CERT_FILE``; that is deliberate (corporate proxies), and a proxy you
-configure can see your traffic like any proxy can.
+Read-only: anything off ALLOWLIST raises ForbiddenRequest before sending, checked on the requested
+path and again on the final URL. The bearer token only goes to the portal origin. Bodies are
+size-capped under an overall deadline. Proxy variables and ``SSL_CERT_FILE`` are honoured on
+purpose.
 """
 
 import logging
@@ -52,8 +45,8 @@ def _p(pattern: str) -> re.Pattern[str]:
     return re.compile(pattern, re.IGNORECASE)
 
 
-# One attachment path segment: not empty, not "." or "..", no "/", "\\", "?", "#", and "%"
-# only as an escape that is not an encoded ".", "/", "\\" or "%" (no double decoding tricks).
+# One attachment path segment: not empty, not . or .., no separators, ? or #,
+# and no percent-encoded dot, slash, backslash or percent.
 _SEGMENT: Final = r"(?!\.\.?(?:/|\Z))(?:[^/\\?#%]|%(?!2e|2f|5c|25)[0-9a-f]{2})+"
 ATTACHMENT_PATTERN: Final = _p(rf"/globalassets/(?![^/]*:){_SEGMENT}(?:/{_SEGMENT})*")
 
@@ -104,7 +97,7 @@ def _allowed(verb: str, target: str) -> bool:
 
 
 def _resolve(base_url: str, path: str) -> _Target:
-    """Classify the request target or raise ForbiddenRequest. Messages never echo the path."""
+    """Classify the target or raise ForbiddenRequest (messages never echo the path)."""
     if path.startswith("/") and not path.startswith("//"):
         bare = re.split(r"[?#]", path, maxsplit=1)[0]
         attachment = bare.lower().startswith("/globalassets/") or bare.lower() == "/globalassets"
@@ -132,7 +125,7 @@ def _resolve(base_url: str, path: str) -> _Target:
 
 
 def _check_final(request: httpx.Request, target: _Target, verb: str, portal_host: str) -> None:
-    """Re-check the URL httpx will actually send (after its own normalisation)."""
+    """Re-check the URL httpx will send, after its normalisation."""
     url = request.url
     host = {"portal": portal_host, "idporten": _IDPORTEN_HOST, "play": _PLAY_HOST}[target.kind]
     if (
@@ -273,7 +266,7 @@ class PortalHttp:
         return ResponseTooLarge(f"Skolemelding sent a response that is too large (> {mb} MB).")
 
     def _public_get(self, target: _Target) -> httpx.Response:
-        """GET a third-party public page with a fresh client: no portal cookies or headers."""
+        """Fresh client: no portal cookies or headers."""
         client = httpx.Client(transport=self._transport, timeout=PLAY_DEADLINE_SECONDS)
         try:
             request = client.build_request(
