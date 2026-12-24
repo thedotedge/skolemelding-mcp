@@ -1,11 +1,22 @@
 [project]
 name = "skolemelding-mcp"
 version = "1.0.3"
-description = "Unofficial read-only MCP server and CLI for Oslo's Skolemelding foresatte app"
+description = "Unofficial read-only MCP server and CLI for Oslo Skolemelding foresatte (BankID / ID-porten)"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.14"
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "skolemelding",
+    "oslo",
+    "foresatte",
+    "id-porten",
+    "bankid",
+    "claude",
+    "cursor",
+]
 dependencies = [
     "mcp>=2.3,<3",
     "httpx",
