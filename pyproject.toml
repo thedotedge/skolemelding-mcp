@@ -1,6 +1,6 @@
 [project]
 name = "skolemelding-mcp"
-version = "1.0.3"
+version = "1.0.4"
 description = "Unofficial read-only MCP server and CLI for Oslo Skolemelding foresatte (BankID / ID-porten)"
 readme = "README.md"
 license = "MIT"

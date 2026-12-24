@@ -3,7 +3,7 @@
   "name": "io.github.thedotedge/skolemelding-mcp",
   "description": "Unofficial read-only MCP for Oslo Skolemelding foresatte — local BankID",
   "title": "Skolemelding MCP",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "repository": {
     "url": "https://github.com/thedotedge/skolemelding-mcp",
     "source": "github",
@@ -14,7 +14,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "skolemelding-mcp",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
