@@ -1,3 +1,4 @@
+<!-- mcp-name: io.github.thedotedge/skolemelding-mcp -->
 <div align="center">
 
 <img src="docs/assets/logo.png" alt="Skolemelding MCP logo: a clay envelope sealed with a school backpack" width="160" height="160">
@@ -12,6 +13,10 @@
   <br />
   <a href="#-getting-started">Getting started</a>
   ·
+  <a href="#faq">FAQ</a>
+  ·
+  <a href="#norsk">Norsk</a>
+  ·
   <a href="#-privacy-and-security">Privacy and security</a>
   ·
   <a href="#-usage">Usage</a>
@@ -22,6 +27,7 @@
 </p>
 
 <p>
+  <a href="https://glama.ai/mcp/servers/thedotedge/skolemelding-mcp"><img src="https://glama.ai/mcp/servers/thedotedge/skolemelding-mcp/badges/score.svg" alt="thedotedge/skolemelding-mcp MCP server"></a>
   <a href="https://claude.ai/new?q=Help%20me%20install%20Skolemelding%20MCP%2C%20an%20unofficial%20read-only%20MCP%20server%20for%20Oslo%27s%20Skolemelding%20parent%20app.%20Read%20https%3A%2F%2Fgithub.com%2Fthedotedge%2Fskolemelding-mcp%2C%20ask%20which%20MCP%20client%20I%20use%2C%20then%20walk%20me%20through%20installing%20it%20and%20signing%20in%2C%20step%20by%20step."><img src="https://img.shields.io/badge/Install_with-Claude-D97757?style=for-the-badge" alt="Install with Claude"></a>
   <a href="https://chatgpt.com/?q=Help%20me%20install%20Skolemelding%20MCP%2C%20an%20unofficial%20read-only%20MCP%20server%20for%20Oslo%27s%20Skolemelding%20parent%20app.%20Read%20https%3A%2F%2Fgithub.com%2Fthedotedge%2Fskolemelding-mcp%2C%20ask%20which%20MCP%20client%20I%20use%2C%20then%20walk%20me%20through%20installing%20it%20and%20signing%20in%2C%20step%20by%20step."><img src="https://img.shields.io/badge/Install_with-ChatGPT-10A37F?style=for-the-badge" alt="Install with ChatGPT"></a>
 </p>
@@ -30,11 +36,13 @@
 
 </div>
 
+Skolemelding MCP is an unofficial, read-only [MCP](https://modelcontextprotocol.io) server and CLI for Oslo's **Skolemelding foresatte** — the parent messaging app for Oslo-skolen. It runs on your machine: you sign in yourself with BankID or MinID via ID-porten, then Claude Desktop, Cursor, ChatGPT or another MCP client can read your messages, children, teachers and attachments such as ukeplan PDFs. Nothing is ever sent back to the school — no replies, absence reports or settings changes.
+
 ## 👋 About the project
 
 I'm a parent in Oslo, and most of what the school tells us arrives through Skolemelding. That's a lot of messages to keep up with, and the app is built for reading them one by one. I wanted to ask "is there anything I need to answer this week?" and get an answer.
 
-Skolemelding MCP is an [MCP](https://modelcontextprotocol.io) server and CLI that lets an MCP client (Claude Desktop, Claude Code and others) read your messages in **Skolemelding foresatte**, the parent app, using your own ID-porten sign-in. It runs on your machine, under your account, with nothing in between. It shows only what your own account can already see in the app, after you sign in yourself.
+Skolemelding MCP is an [MCP](https://modelcontextprotocol.io) server and CLI that lets an MCP client (Claude Desktop, Claude Code, Cursor and others) read your messages in **Skolemelding foresatte**, the parent app, using your own ID-porten sign-in. It runs on your machine, under your account, with nothing in between. It shows only what your own account can already see in the app, after you sign in yourself.
 
 What it does:
 
@@ -133,7 +141,7 @@ The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%A
 
 - Your own parent account in Skolemelding (Oslo), with BankID or MinID.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs Python 3.14 for you if needed.
-- An MCP client, for example [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) or Claude Desktop.
+- An MCP client, for example [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), Claude Desktop or Cursor.
 
 ### Installation
 
@@ -150,7 +158,7 @@ The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%A
    claude mcp add skolemelding -- uvx skolemelding-mcp
    ```
 
-   **Claude Desktop** (`claude_desktop_config.json`):
+   **Claude Desktop / Cursor** (same shape in `claude_desktop_config.json` or Cursor's MCP settings):
    ```json
    {
      "mcpServers": {
@@ -166,6 +174,39 @@ The config directory is `~/.config/skolemelding-mcp` on macOS and Linux, and `%A
    ```sh
    uvx skolemelding-mcp doctor
    ```
+
+## FAQ
+
+### How do I connect Skolemelding to Claude or Cursor?
+
+Sign in once with `uvx skolemelding-mcp login`, then point the client at `uvx skolemelding-mcp`. Claude Code is one command (`claude mcp add skolemelding -- uvx skolemelding-mcp`). Claude Desktop and Cursor take the same `command` / `args` in their MCP config — see [Getting started](#-getting-started). ChatGPT and other MCP clients work the same way once they can run a local stdio server.
+
+### Where do BankID and my session live?
+
+Sign-in happens in your own browser through ID-porten (BankID or MinID). Credentials sit in your OS keychain (or an optional locked-down `credentials.json` on headless Linux). There is no server of mine, no telemetry, and the session token is only ever sent to the Skolemelding portal. What you open still goes to your LLM provider — details in [Privacy and security](#-privacy-and-security).
+
+### Is it read-only? Does fetching a message mark it as read?
+
+Read-only on purpose: replies, absence reports, confirmations and settings changes are not on the allowlist and cannot be called. Listing with `list_messages` does not mark anything as read. Opening one with `get_message` or `get_attachment` does — same side effect as opening it in the app.
+
+### Which platform does this cover?
+
+Only **Skolemelding foresatte** for Oslo (Oslo kommune / Utdanningsetaten). Other kommuner and the teacher-facing apps are out of scope.
+
+## Norsk
+
+Skolemelding MCP er en uoffisiell, skrivebeskyttet MCP-server (og CLI) for Skolemelding foresatte i Oslo-skolen. Den kjører lokalt på maskinen din: du logger inn selv med BankID eller MinID via ID-porten, og så kan Claude Desktop, Cursor, ChatGPT eller en annen MCP-klient lese meldingene dine, barna, lærerne og vedlegg — inkludert ukeplan-PDF-er.
+
+Den svarer aldri, melder ikke fravær og endrer ingen innstillinger. Pålogging og økt ligger hos deg (OS-nøkkelring), og jeg har ingen server eller telemetri i mellom.
+
+Kom raskt i gang:
+
+```sh
+uvx skolemelding-mcp login
+claude mcp add skolemelding -- uvx skolemelding-mcp
+```
+
+Personvern, merking som lest, og resten av detaljene står på engelsk under.
 
 ## 💬 Usage
 
