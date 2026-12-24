@@ -1,3 +1,4 @@
+<!-- mcp-name: io.github.thedotedge/skolemelding-mcp -->
 <div align="center">
 
 <img src="docs/assets/logo.png" alt="Skolemelding MCP logo: a clay envelope sealed with a school backpack" width="160" height="160">
@@ -26,6 +27,7 @@
 </p>
 
 <p>
+  <a href="https://glama.ai/mcp/servers/thedotedge/skolemelding-mcp"><img src="https://glama.ai/mcp/servers/thedotedge/skolemelding-mcp/badges/score.svg" alt="thedotedge/skolemelding-mcp MCP server"></a>
   <a href="https://claude.ai/new?q=Help%20me%20install%20Skolemelding%20MCP%2C%20an%20unofficial%20read-only%20MCP%20server%20for%20Oslo%27s%20Skolemelding%20parent%20app.%20Read%20https%3A%2F%2Fgithub.com%2Fthedotedge%2Fskolemelding-mcp%2C%20ask%20which%20MCP%20client%20I%20use%2C%20then%20walk%20me%20through%20installing%20it%20and%20signing%20in%2C%20step%20by%20step."><img src="https://img.shields.io/badge/Install_with-Claude-D97757?style=for-the-badge" alt="Install with Claude"></a>
   <a href="https://chatgpt.com/?q=Help%20me%20install%20Skolemelding%20MCP%2C%20an%20unofficial%20read-only%20MCP%20server%20for%20Oslo%27s%20Skolemelding%20parent%20app.%20Read%20https%3A%2F%2Fgithub.com%2Fthedotedge%2Fskolemelding-mcp%2C%20ask%20which%20MCP%20client%20I%20use%2C%20then%20walk%20me%20through%20installing%20it%20and%20signing%20in%2C%20step%20by%20step."><img src="https://img.shields.io/badge/Install_with-ChatGPT-10A37F?style=for-the-badge" alt="Install with ChatGPT"></a>
 </p>
